@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Neighbors{% endblock %}
+{% block body %}
+<div class="row-between"><h1>Neighbors</h1><a class="button" href="{{ url_for('forum.new') }}">Write a post</a></div>
+<p class="muted">Newest first. No likes, no ranking. Every post was read by a human moderator.</p>
+{% if hoods %}<form method="get" class="filters"><label>Neighborhood
+  <select name="neighborhood" onchange="this.form.submit()"><option value="">All of {{ city_name }}</option>
+  {% for h in hoods %}<option {% if h == hood %}selected{% endif %}>{{ h }}</option>{% endfor %}</select></label>
+  <noscript><button>Show</button></noscript></form>{% endif %}
+{% if mine %}<div class="note"><strong>Waiting for review:</strong> {% for p in mine %}{{ p.title or 'a reply' }}{% if not loop.last %}, {% endif %}{% endfor %}</div>{% endif %}
+{% for p in posts %}
+<article class="item">
+  <h3><a href="{{ url_for('forum.show', post_id=p.id) }}">{{ p.title }}</a></h3>
+  <p class="muted">{{ p.full_name }}{% if p.neighborhood %}, {{ p.neighborhood }}{% endif %} · {{ p.created_at|nice_date }} · {{ counts.get(p.id, 0) }} replies</p>
+  {{ p.body|truncate(240)|paragraphs }}
+</article>
+{% else %}<p>No posts yet. Be the first to say hello.</p>{% endfor %}
+{% endblock %}

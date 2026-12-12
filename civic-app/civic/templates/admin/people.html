@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}People and roles{% endblock %}
+{% block body %}
+<h1>People and roles</h1>
+<div class="scroll"><table class="data"><thead><tr><th>Name</th><th>Email</th><th>Neighborhood</th><th>Status</th><th>Role</th></tr></thead><tbody>
+{% for u in users %}<tr><td>{{ u.full_name }}</td><td>{{ u.email }}</td><td>{{ u.neighborhood }}</td><td>{{ u.status }}</td>
+<td><form method="post" class="inline-form">{% include "_csrf.html" %}<input type="hidden" name="user_id" value="{{ u.id }}">
+<select name="role">{% for r in roles %}<option {% if r == u.role %}selected{% endif %}>{{ r }}</option>{% endfor %}</select> <button class="small">Save</button></form></td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

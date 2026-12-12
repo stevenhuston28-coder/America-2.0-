@@ -1,0 +1,144 @@
+"""Sign up, sign in, and who is allowed to do what.
+
+Roles, from least to most access:
+  resident   - can read; once verified, can post and comment
+  moderator  - also verifies residents and approves posts, comments and news
+  staff      - city staff: create housing projects and post "what we heard"
+  admin      - everything, including changing roles
+"""
+import functools
+import re
+
+from flask import (Blueprint, abort, flash, g, redirect, render_template,
+                   request, session, url_for)
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from .db import execute, query
+
+bp = Blueprint("auth", __name__)
+
+ROLE_RANK = {"resident": 0, "moderator": 1, "staff": 2, "admin": 3}
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def load_user():
+    uid = session.get("user_id")
+    g.user = query("SELECT * FROM users WHERE id = ?", (uid,), one=True) if uid else None
+
+
+def has_role(user, role):
+    return bool(user) and ROLE_RANK.get(user["role"], 0) >= ROLE_RANK[role]
+
+
+def can_moderate(user):
+    """Moderators and admins moderate. Staff run projects but don't moderate."""
+    return bool(user) and user["role"] in ("moderator", "admin")
+
+
+def login_required(view):
+    @functools.wraps(view)
+    def wrapped(*args, **kwargs):
+        if g.user is None:
+            flash("Please sign in first.")
+            return redirect(url_for("auth.login", next=request.path))
+        return view(*args, **kwargs)
+    return wrapped
+
+
+def verified_required(view):
+    @functools.wraps(view)
+    @login_required
+    def wrapped(*args, **kwargs):
+        if g.user["status"] != "verified":
+            flash("A moderator needs to verify that you live here before you can do that.")
+            return redirect(url_for("auth.account"))
+        return view(*args, **kwargs)
+    return wrapped
+
+
+def role_required(role):
+    def decorator(view):
+        @functools.wraps(view)
+        @login_required
+        def wrapped(*args, **kwargs):
+            if role == "moderator" and not can_moderate(g.user):
+                abort(403)
+            if role != "moderator" and not has_role(g.user, role):
+                abort(403)
+            return view(*args, **kwargs)
+        return wrapped
+    return decorator
+
+
+def create_user(email, password, full_name, street_address, neighborhood="",
+                role="resident", status="pending"):
+    return execute(
+        "INSERT INTO users (email, password_hash, full_name, street_address,"
+        " neighborhood, role, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (email.strip().lower(), generate_password_hash(password), full_name.strip(),
+         street_address.strip(), neighborhood.strip(), role, status),
+    )
+
+
+@bp.route("/join", methods=["GET", "POST"])
+def register():
+    form = request.form
+    if request.method == "POST":
+        errors = []
+        email = form.get("email", "").strip().lower()
+        name = form.get("full_name", "").strip()
+        address = form.get("street_address", "").strip()
+        password = form.get("password", "")
+        if not EMAIL_RE.match(email):
+            errors.append("Enter a valid email address.")
+        if len(name.split()) < 2:
+            errors.append("Use your real first and last name. Everyone here posts under their own name.")
+        if len(address) < 5:
+            errors.append("Enter your street address so a moderator can confirm you live here.")
+        if len(password) < 10:
+            errors.append("Choose a password of at least 10 characters.")
+        if not form.get("pledge"):
+            errors.append("Please agree to the community pledge.")
+        if query("SELECT 1 FROM users WHERE email = ?", (email,), one=True):
+            errors.append("That email already has an account. Try signing in.")
+        if not errors:
+            uid = create_user(email, password, name, address, form.get("neighborhood", ""))
+            session.clear()
+            session["user_id"] = uid
+            flash("Welcome! A moderator will verify your address, usually within a day or two.")
+            return redirect(url_for("auth.account"))
+        for e in errors:
+            flash(e)
+    return render_template("auth/register.html", form=form)
+
+
+@bp.route("/signin", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        user = query("SELECT * FROM users WHERE email = ?", (email,), one=True)
+        if user and check_password_hash(user["password_hash"], request.form.get("password", "")):
+            session.clear()
+            session["user_id"] = user["id"]
+            nxt = request.args.get("next", "")
+            return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else url_for("home"))
+        flash("That email and password don't match.")
+    return render_template("auth/login.html")
+
+
+@bp.route("/signout", methods=["POST"])
+def logout():
+    session.clear()
+    return redirect(url_for("home"))
+
+
+@bp.route("/account", methods=["GET", "POST"])
+@login_required
+def account():
+    if request.method == "POST":
+        execute("UPDATE users SET wants_digest_email = ?, neighborhood = ? WHERE id = ?",
+                (1 if request.form.get("wants_digest_email") else 0,
+                 request.form.get("neighborhood", "").strip(), g.user["id"]))
+        flash("Saved.")
+        return redirect(url_for("auth.account"))
+    return render_template("auth/account.html")

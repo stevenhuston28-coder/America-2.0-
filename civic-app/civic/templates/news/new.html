@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Add news{% endblock %}
+{% block body %}
+<h1>Add a news item</h1>
+<form method="post" class="form">
+  {% include "_csrf.html" %}
+  <label>Headline <input name="title" value="{{ form.title }}" required maxlength="160"></label>
+  <label>Summary <textarea name="summary" rows="6" required>{{ form.summary }}</textarea></label>
+  <label>Source name <input name="source_name" value="{{ form.source_name }}" placeholder="e.g. City of Fargo, Fargo Forum, InForum"></label>
+  <label>Source link <input name="source_url" value="{{ form.source_url }}" placeholder="https://"></label>
+  <p class="hint">Stick to what the source says. If something is uncertain, say so.</p>
+  <button class="button">Publish</button>
+</form>
+{% endblock %}

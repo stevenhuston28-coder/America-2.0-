@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Local news{% endblock %}
+{% block body %}
+<div class="row-between"><h1>Local news</h1>{% if me and me.role in ('moderator','admin') %}<a class="button" href="{{ url_for('news.new') }}">Add a news item</a>{% endif %}</div>
+<p class="muted">Short summaries of {{ city_name }} news, each with its source.</p>
+{% for n in items %}
+<article class="item"><h3><a href="{{ url_for('news.show', item_id=n.id) }}">{{ n.title }}</a></h3>
+<p>{{ n.summary|truncate(240) }}</p>
+<p class="muted">{{ n.published_at|nice_date }} · Source: {% if n.source_url %}<a href="{{ n.source_url }}" rel="noopener nofollow">{{ n.source_name or n.source_url }}</a>{% else %}{{ n.source_name or 'Staff' }}{% endif %}</p></article>
+{% else %}<p>No news yet.</p>{% endfor %}
+{% endblock %}

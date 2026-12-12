@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Today{% endblock %}
+{% block body %}
+<h1>Your digest for {{ d.date|nice_date }}</h1>
+<p class="muted">Everything approved in the last 24 hours, oldest first. When you reach the bottom, you're done for the day.</p>
+
+<h2>Local news</h2>
+{% for n in d.news %}<article class="item"><h3><a href="{{ url_for('news.show', item_id=n.id) }}">{{ n.title }}</a></h3><p>{{ n.summary }}</p><p class="muted">Source: {{ n.source_name or 'Staff' }}</p></article>
+{% else %}<p class="muted">No new local news today.</p>{% endfor %}
+
+<h2>From your neighbors</h2>
+{% for p in d.posts %}<article class="item">
+  <h3><a href="{{ url_for('forum.show', post_id=p.parent_id or p.id) }}">{{ p.title or 'Reply to: ' ~ p.parent_title }}</a></h3>
+  <p class="muted">{{ p.full_name }}{% if p.neighborhood %}, {{ p.neighborhood }}{% endif %}</p>
+  {{ p.body|truncate(280)|paragraphs }}
+</article>{% else %}<p class="muted">No new neighbor posts today.</p>{% endfor %}
+
+<h2>Housing projects open for comment</h2>
+{% for p in d.open_projects %}<p><a href="{{ url_for('projects.show', project_id=p.id) }}">{{ p.name }}</a>, {{ p.address }} · closes {{ p.comment_closes|nice_date }}</p>
+{% else %}<p class="muted">None right now.</p>{% endfor %}
+
+{% if d.reports %}<h2>The city responded</h2>
+{% for p in d.reports %}<p><a href="{{ url_for('projects.show', project_id=p.id) }}">{{ p.name }}</a>{% if p.id in d.my_reports %} <span class="badge on_track">You commented</span>{% endif %}</p>{% endfor %}{% endif %}
+
+<p class="end">That's everything for today.</p>
+{% endblock %}

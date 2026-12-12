@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Join{% endblock %}
+{% block body %}
+<h1>Join as a {{ city_name }} resident</h1>
+<p>Everyone here uses their real name. A moderator will confirm your address before you can post. Other members see your name and neighborhood, never your street address.</p>
+<form method="post" class="form">
+  {% include "_csrf.html" %}
+  <label>Full name <input name="full_name" value="{{ form.full_name }}" required autocomplete="name"></label>
+  <label>Email <input name="email" type="email" value="{{ form.email }}" required autocomplete="email"></label>
+  <label>Street address <input name="street_address" value="{{ form.street_address }}" required autocomplete="street-address"></label>
+  <label>Neighborhood (optional) <input name="neighborhood" value="{{ form.neighborhood }}" placeholder="e.g. Hawthorne"></label>
+  <label>Password (10+ characters) <input name="password" type="password" required minlength="10" autocomplete="new-password"></label>
+  <fieldset class="pledge">
+    <legend>Community pledge</legend>
+    <p>I'll tell the truth as I see it, including about myself. I'll assume my neighbors mean well, disagree with ideas rather than attack people, and remember that opponents aren't enemies.</p>
+    <label class="check"><input type="checkbox" name="pledge" value="1" {% if form.pledge %}checked{% endif %}> I agree</label>
+  </fieldset>
+  <button class="button">Create my account</button>
+</form>
+{% endblock %}

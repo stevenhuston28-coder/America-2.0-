@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}{{ item.title }}{% endblock %}
+{% block body %}
+<p><a href="{{ url_for('news.index') }}">← All news</a></p>
+<article class="post"><h1>{{ item.title }}</h1>
+<p class="muted">{{ item.published_at|nice_date }}{% if item.author %} · Summarized by {{ item.author }}{% endif %}</p>
+{{ item.summary|paragraphs }}
+<p>Source: {% if item.source_url %}<a href="{{ item.source_url }}" rel="noopener nofollow">{{ item.source_name or item.source_url }}</a>{% else %}{{ item.source_name or 'Staff' }}{% endif %}</p>
+</article>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}How the permit clock works{% endblock %}
+{% block body %}
+<h1>How the permit clock works</h1>
+<div class="prose">
+<p>The clock counts calendar days from when an application was filed to when the permit was issued. If it hasn't been issued yet, it counts to today. The target is {{ target }} days.</p>
+<ul>
+  <li><span class="badge on_track">On track</span> means under 75% of the target.</li>
+  <li><span class="badge at_risk">Close to the limit</span> means between 75% and 100% of the target.</li>
+  <li><span class="badge over">Past the target</span> means over {{ target }} days.</li>
+  <li><span class="badge stale">Open 2+ years</span> means the record has been open over {{ stale_days }} days. These are most likely records that were never closed, so they're kept out of the headline numbers.</li>
+</ul>
+<h2>What the data can't tell us yet</h2>
+<p>The city's issued-permits export has no application date. Until the city publishes one, we estimate it from the permit number: <code>2612-0310</code> was filed in December 2026 (year 26, month 12), so we use December 15 as the start. That can be off by about two weeks either way, and every estimate is marked with an asterisk. If an export ever includes an "Application Date" column, the clock uses it automatically.</p>
+<p>The plan reviews export lists each department's status (Inspections, Planning, Engineering, Health, Fire). A review stays on the clock until it leaves that list.</p>
+<p>Calendar days include weekends and time an applicant spends revising plans. A long clock doesn't always mean the city was slow. It's a starting point for asking good questions.</p>
+</div>
+{% endblock %}

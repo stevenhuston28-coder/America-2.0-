@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}{{ post.title }}{% endblock %}
+{% block body %}
+<p><a href="{{ url_for('forum.index') }}">← All posts</a></p>
+<article class="post">
+  <h1>{{ post.title }}</h1>
+  <p class="muted">{{ post.full_name }}{% if post.neighborhood %}, {{ post.neighborhood }}{% endif %} · {{ post.created_at|nice_date }}</p>
+  {% if post.status != 'approved' %}<p class="note">This post is {{ post.status }}.{% if post.moderator_note %} Moderator's note: {{ post.moderator_note }}{% endif %}</p>{% endif %}
+  {{ post.body|paragraphs }}
+</article>
+<h2>Replies</h2>
+{% for r in replies %}
+<article class="reply">
+  <p class="muted">{{ r.full_name }}{% if r.neighborhood %}, {{ r.neighborhood }}{% endif %} · {{ r.created_at|nice_date }}
+  {% if r.status != 'approved' %}<span class="badge at_risk">{{ r.status }}{% if r.moderator_note %}: {{ r.moderator_note }}{% endif %}</span>{% endif %}</p>
+  {{ r.body|paragraphs }}
+</article>
+{% else %}<p class="muted">No replies yet.</p>{% endfor %}
+{% if post.status == 'approved' %}
+<form method="post" action="{{ url_for('forum.reply', post_id=post.id) }}" class="form">
+  {% include "_csrf.html" %}
+  <label>Your reply <textarea name="body" rows="4" required maxlength="5000"></textarea></label>
+  <p class="hint">Before you send: is it true, is it kind, and would you say it to this neighbor at the grocery store?</p>
+  <button class="button">Send for review</button>
+</form>{% endif %}
+{% endblock %}

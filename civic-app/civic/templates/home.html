@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% block title %}Home{% endblock %}
+{% block body %}
+<section class="hero">
+  <h1>A shared front porch for {{ city_name }}.</h1>
+  <p>Talk with verified neighbors under your real name, read local news with sources, weigh in on housing projects, and see how long permits really take.</p>
+  {% if not me %}<p><a class="button" href="{{ url_for('auth.register') }}">Join as a resident</a> <a href="{{ url_for('about') }}">How it works</a></p>
+  {% elif me.status == 'pending' %}<p class="note">Your account is waiting for a moderator to confirm your address.</p>
+  {% else %}<p><a class="button" href="{{ url_for('digest.today') }}">Read today's digest</a></p>{% endif %}
+</section>
+
+<div class="grid3">
+  <section class="card">
+    <h2><a href="{{ url_for('projects.index') }}">Open for comment</a></h2>
+    {% for p in d.open_projects %}
+      <p><a href="{{ url_for('projects.show', project_id=p.id) }}">{{ p.name }}</a><br>
+      <span class="muted">{{ p.homes }} homes · closes {{ p.comment_closes|nice_date }} ({{ project_days_left(p) }} days left)</span></p>
+    {% else %}<p class="muted">No housing projects are open for comment right now.</p>{% endfor %}
+  </section>
+  <section class="card">
+    <h2><a href="{{ url_for('permits.index') }}">Permit clock</a></h2>
+    {% set r = d.permits.reviews %}
+    {% if r.count %}
+      <p class="big">{{ r.over }} <span class="muted">of {{ r.active }}</span></p>
+      <p>active commercial plan reviews are past the {{ d.permits.target }}-day target. Median wait: {{ r.median_days|int }} days.</p>
+    {% else %}<p class="muted">No permit data loaded yet.</p>{% endif %}
+  </section>
+  <section class="card">
+    <h2><a href="{{ url_for('news.index') }}">Local news</a></h2>
+    {% for n in d.recent_news %}
+      <p><a href="{{ url_for('news.show', item_id=n.id) }}">{{ n.title }}</a><br><span class="muted">{{ n.source_name or 'Staff' }}</span></p>
+    {% else %}<p class="muted">No news yet.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Staff tools{% endblock %}
+{% block body %}
+<h1>Staff tools</h1>
+<p><a class="button" href="{{ url_for('projects.new') }}">Post a housing project</a></p>
+<h2>Upload permit data</h2>
+<p>Download an export from the City of Fargo permit portal and upload it here. The site recognizes the <em>issued permits</em> file and the <em>commercial plan reviews</em> file. Uploading a newer file updates existing records.</p>
+<form method="post" enctype="multipart/form-data" class="form">
+  {% include "_csrf.html" %}
+  <label>CSV file <input type="file" name="file" accept=".csv,text/csv" required></label>
+  <button class="button">Upload</button>
+</form>
+{% endblock %}

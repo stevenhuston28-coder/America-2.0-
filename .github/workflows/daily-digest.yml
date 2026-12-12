@@ -1,0 +1,23 @@
+# Sends the daily digest every morning by calling the live site.
+# It does nothing until you add two repository secrets:
+#   SITE_URL      e.g. https://fargo-commons.onrender.com
+#   DIGEST_TOKEN  the same value as the site's DIGEST_TOKEN setting
+name: Daily digest
+on:
+  schedule:
+    - cron: "0 13 * * *"   # 7 AM in Fargo (Central time, winter)
+  workflow_dispatch:
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask the site to send today's digests
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+          DIGEST_TOKEN: ${{ secrets.DIGEST_TOKEN }}
+        run: |
+          if [ -z "$SITE_URL" ] || [ -z "$DIGEST_TOKEN" ]; then
+            echo "SITE_URL or DIGEST_TOKEN not set yet; skipping."
+            exit 0
+          fi
+          curl --fail -sS -X POST -H "Authorization: Bearer $DIGEST_TOKEN" "$SITE_URL/digest/send"

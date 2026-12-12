@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Respond: {{ p.name }}{% endblock %}
+{% block body %}
+<h1>Respond to residents: {{ p.name }}</h1>
+<p>{{ t.total }} approved comments.
+{% for key, label in STANCES.items() %}{{ label }}: {{ t.stances.get(key, 0) }}. {% endfor %}
+{% if t.topics %}Topics: {% for k, n in t.topics %}{{ TOPICS[k] }} ({{ n }}){% if not loop.last %}, {% endif %}{% endfor %}.{% endif %}</p>
+<p><a href="{{ url_for('projects.show', project_id=p.id) }}" target="_blank">Read all comments</a></p>
+<form method="post" class="form">
+  {% include "_csrf.html" %}
+  <label>What we heard <textarea name="heard" rows="5" required>{{ form.heard }}</textarea></label>
+  <label>What changed because of it <textarea name="changed" rows="5" required>{{ form.changed }}</textarea></label>
+  <label>What didn't change, and why <textarea name="not_changed" rows="5" required>{{ form.not_changed }}</textarea></label>
+  <p class="hint">Be specific and honest. If nothing changed, say so plainly and explain the reason. People can accept "no" far better than silence.</p>
+  <button class="button">Publish response</button>
+</form>
+{% endblock %}

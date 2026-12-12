@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Your account{% endblock %}
+{% block body %}
+<h1>{{ me.full_name }}</h1>
+<p>Status:
+{% if me.status == 'verified' %}<span class="badge on_track">Verified resident</span>
+{% elif me.status == 'pending' %}<span class="badge at_risk">Waiting for a moderator</span> A moderator will confirm your address at {{ me.street_address }}. You can read news, projects and the permit clock in the meantime.
+{% else %}<span class="badge over">Not verified</span> {{ me.verification_note }}{% endif %}</p>
+<p class="muted">Role: {{ me.role }}</p>
+<form method="post" class="form">
+  {% include "_csrf.html" %}
+  <label>Neighborhood <input name="neighborhood" value="{{ me.neighborhood }}"></label>
+  <label class="check"><input type="checkbox" name="wants_digest_email" value="1" {% if me.wants_digest_email %}checked{% endif %}> Email me the daily digest (one email a day, at most)</label>
+  <button class="button">Save</button>
+</form>
+{% endblock %}
