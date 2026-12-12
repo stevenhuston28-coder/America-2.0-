@@ -437,3 +437,25 @@ def test_directory_opt_in_and_moderated_notes(app, client):
     r = client.get("/neighbors/inbox")
     assert b"Could you help" in r.data and b"res@x.org" in r.data
     assert b"Directory (1)" not in client.get("/").data
+
+
+def test_scorecard(app, client):
+    from civic.scorecard import grade, project_responses
+    assert grade(None) is None and grade(95) == "Keeping its promise" and grade(50) == "Falling behind"
+    on_time = _project(app, date.today() - timedelta(days=40))   # closed 19 days ago
+    late = _project(app, date.today() - timedelta(days=60))      # closed 39 days ago
+    _project(app, date.today() - timedelta(days=30))             # closed 9 days ago, waiting
+    with app.app_context():
+        execute("UPDATE projects SET report_posted_at = date('now', '-15 days') WHERE id = ?", (on_time,))
+        execute("UPDATE projects SET report_posted_at = date('now', '-1 days') WHERE id = ?", (late,))
+        p = project_responses()
+    assert p["responded"] == 2 and p["within_target_pct"] == 50 and len(p["waiting"]) == 1
+    assert p["overdue"] == 0
+    assert client.get("/scorecard").status_code == 200
+
+
+def test_kept_pct_counts_overdue_as_missed():
+    from civic.scorecard import kept_pct
+    assert kept_pct(1, 100, 1) == 50
+    assert kept_pct(0, None, 0) is None
+    assert kept_pct(4, 75, 0) == 75

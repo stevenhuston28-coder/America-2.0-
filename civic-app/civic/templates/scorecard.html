@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block title %}City scorecard{% endblock %}
+{% block body %}
+<h1>Is the city keeping up?</h1>
+<p>Three promises, measured in public with the city's own records. Updated every time the page loads.</p>
+{% macro verdict(pct) %}{% set g = grade(pct) %}{% if g %}<span class="badge {{ 'on_track' if pct >= 90 else ('at_risk' if pct >= 70 else 'over') }}">{{ g }}</span>{% else %}<span class="badge stale">Not enough yet to say</span>{% endif %}{% endmacro %}
+
+<section class="card score">
+  <h2>1. Answering residents' questions</h2>
+  <p>Promise: an answer to every <a href="{{ url_for('ask.index') }}">Ask the city</a> question within {{ a.target }} days.</p>
+  <p>{{ verdict(ask_pct) }}{% if ask_pct is not none %} {{ ask_pct }}% of promises kept, counting overdue questions as missed.{% endif %}</p>
+  <ul>
+    <li>{{ a.answered }} answered{% if a.within_target_pct is not none %}, {{ a.within_target_pct }}% on time{% endif %}{% if a.median_answer_days is not none %}, typically in {{ a.median_answer_days|int }} days{% endif %}.</li>
+    <li>{{ a.open }} waiting, {{ a.overdue }} past the {{ a.target }}-day goal.</li>
+  </ul>
+</section>
+
+<section class="card score">
+  <h2>2. Responding after housing comments close</h2>
+  <p>Promise: within {{ p.target }} days of a <a href="{{ url_for('projects.index') }}">housing project</a>'s comment window closing, staff publish what they heard, what changed and what didn't.</p>
+  <p>{{ verdict(proj_pct) }}{% if proj_pct is not none %} {{ proj_pct }}% of promises kept, counting overdue responses as missed.{% endif %}</p>
+  <ul>
+    <li>{{ p.responded }} response{{ '' if p.responded == 1 else 's' }} posted{% if p.within_target_pct is not none %}, {{ p.within_target_pct }}% on time{% endif %}{% if p.median_days is not none %}, typically {{ p.median_days|int }} days after comments closed{% endif %}.</li>
+    <li>{{ p.waiting|length }} still waiting{% if p.overdue %}, {{ p.overdue }} overdue{% endif %}.{% for w in p.waiting[:5] %} <a href="{{ url_for('projects.show', project_id=w.p.id) }}">{{ w.p.name }}</a> ({{ w.days }} days){% if not loop.last %},{% endif %}{% endfor %}</li>
+  </ul>
+</section>
+
+<section class="card score">
+  <h2>3. Moving permits along</h2>
+  <p>Promise: a decision on every permit application within {{ permits.target }} days. See the <a href="{{ url_for('permits.index') }}">permit clock</a>.</p>
+  <p>{{ verdict(review_pct) }}</p>
+  <ul>
+    {% set r = permits.reviews %}
+    <li>Commercial plan reviews in progress: {{ r.over }} of {{ r.active }} are past {{ permits.target }} days{% if r.median_days is not none %}; the typical one has waited {{ r.median_days|int }} days{% endif %}.</li>
+    <li>Issued permits: {% if permits.issued.within_target_pct is not none %}{{ permits.issued.within_target_pct }}% within {{ permits.target }} days{% if permits.issued.all_estimates %} (estimated, because the city's export has no application date){% endif %}{% else %}no data loaded{% endif %}.</li>
+    <li>This list only shows reviews that are still open, so the ones the city finished quickly aren't in it. The share past {{ permits.target }} days would likely be lower if the city published finished reviews too.</li>
+    {% if r.stale %}<li>{{ r.stale }} reviews have been open over two years and probably just need to be closed out in the city's records. They're left out of the numbers above.</li>{% endif %}
+  </ul>
+</section>
+
+<p class="muted">How we judge: 90% or more on time is "keeping its promise," 70% to 89% is "mostly keeping up," and below 70% is "falling behind." Targets can be changed by the site's administrators, and any change should be announced in the news.</p>
+{% endblock %}
