@@ -4,7 +4,7 @@ Every post and reply waits in the moderation queue until a human approves it.
 """
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
-from .auth import can_moderate, verified_required
+from .auth import can_moderate, has_role, verified_required
 from .db import execute, query
 
 bp = Blueprint("forum", __name__, url_prefix="/forum")
@@ -62,8 +62,8 @@ def new():
         elif len(body) > 5000:
             flash("Please keep posts under 5,000 characters.")
         else:
-            execute("INSERT INTO posts (user_id, title, body) VALUES (?, ?, ?)",
-                    (g.user["id"], title, body))
+            execute("INSERT INTO posts (user_id, title, body, kind) VALUES (?, ?, ?, ?)",
+                    (g.user["id"], title, body, _kind()))
             flash("Thanks. A moderator will review your post before it appears.")
             return redirect(url_for("forum.index"))
     return render_template("forum/new.html", form=request.form)
@@ -80,7 +80,14 @@ def reply(post_id):
     if not body:
         flash("Your reply was empty.")
     else:
-        execute("INSERT INTO posts (user_id, parent_id, body) VALUES (?, ?, ?)",
-                (g.user["id"], post_id, body[:5000]))
+        execute("INSERT INTO posts (user_id, parent_id, body, kind) VALUES (?, ?, ?, ?)",
+                (g.user["id"], post_id, body[:5000], _kind()))
         flash("Thanks. Your reply will appear once a moderator approves it.")
     return redirect(url_for("forum.show", post_id=post_id))
+
+
+def _kind():
+    """Staff can mark a post as an official city answer, shown with their name and date."""
+    if request.form.get("city_answer") and has_role(g.user, "staff"):
+        return "city_answer"
+    return "post"

@@ -3,15 +3,17 @@
 <p><a href="{{ url_for('forum.index') }}">← All posts</a></p>
 <article class="post">
   <h1>{{ post.title }}</h1>
-  <p class="muted">{{ post.full_name }}{% if post.neighborhood %}, {{ post.neighborhood }}{% endif %} · {{ post.created_at|nice_date }}</p>
-  {% if post.status != 'approved' %}<p class="note">This post is {{ post.status }}.{% if post.moderator_note %} Moderator's note: {{ post.moderator_note }}{% endif %}</p>{% endif %}
+  {% if post.kind == 'city_answer' %}<p><span class="badge city">City answer</span> {{ post.full_name }}, City of {{ city_name }} · {{ post.created_at|nice_date }}</p>
+  {% else %}<p class="muted">{{ post.full_name }}{% if post.neighborhood %}, {{ post.neighborhood }}{% endif %} · {{ post.created_at|nice_date }}</p>{% endif %}
+  {% if post.status == 'pending' %}<p class="note">Waiting for a moderator.</p>
+  {% elif post.status == 'rejected' %}<p class="note">A moderator held this post{% if post.hold_rule %} under the rule "{{ rule_label(post.hold_rule) }}"{% endif %}.{% if post.moderator_note %} Their note: {{ post.moderator_note }}{% endif %} You're welcome to write a new version.</p>{% endif %}
   {{ post.body|paragraphs }}
 </article>
 <h2>Replies</h2>
 {% for r in replies %}
-<article class="reply">
-  <p class="muted">{{ r.full_name }}{% if r.neighborhood %}, {{ r.neighborhood }}{% endif %} · {{ r.created_at|nice_date }}
-  {% if r.status != 'approved' %}<span class="badge at_risk">{{ r.status }}{% if r.moderator_note %}: {{ r.moderator_note }}{% endif %}</span>{% endif %}</p>
+<article class="reply{% if r.kind == 'city_answer' %} city-answer{% endif %}">
+  <p class="muted">{% if r.kind == 'city_answer' %}<span class="badge city">City answer</span> {{ r.full_name }}, City of {{ city_name }}{% else %}{{ r.full_name }}{% if r.neighborhood %}, {{ r.neighborhood }}{% endif %}{% endif %} · {{ r.created_at|nice_date }}
+  {% if r.status == 'pending' %}<span class="badge at_risk">Waiting for a moderator</span>{% elif r.status == 'rejected' %}<span class="badge over">Held{% if r.hold_rule %}: {{ rule_label(r.hold_rule) }}{% endif %}{% if r.moderator_note %}. {{ r.moderator_note }}{% endif %}</span>{% endif %}</p>
   {{ r.body|paragraphs }}
 </article>
 {% else %}<p class="muted">No replies yet.</p>{% endfor %}
@@ -19,6 +21,7 @@
 <form method="post" action="{{ url_for('forum.reply', post_id=post.id) }}" class="form">
   {% include "_csrf.html" %}
   <label>Your reply <textarea name="body" rows="4" required maxlength="5000"></textarea></label>
+  {% if me.role in ('staff','admin') %}<label class="check"><input type="checkbox" name="city_answer" value="1"> Post as an official city answer (shows your name and the date)</label>{% endif %}
   <p class="hint">Before you send: is it true, is it kind, and would you say it to this neighbor at the grocery store?</p>
   <button class="button">Send for review</button>
 </form>{% endif %}

@@ -7,6 +7,7 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 
 from .auth import ROLE_RANK, role_required
 from .db import execute, query
+from .pilot import RULES, street_allowed
 
 bp = Blueprint("moderation", __name__, url_prefix="/moderate")
 
@@ -23,7 +24,20 @@ def queue():
         "SELECT c.*, u.full_name, pr.name AS project_name FROM project_comments c"
         " JOIN users u ON u.id = c.user_id JOIN projects pr ON pr.id = c.project_id"
         " WHERE c.status = 'pending' ORDER BY c.created_at")
-    return render_template("admin/queue.html", users=users, posts=posts, comments=comments)
+    users = [dict(u, street_ok=street_allowed(u["street_address"]),
+                  invite_label=_invite_label(u["invite_id"])) for u in users]
+    return render_template("admin/queue.html", users=users, posts=posts, comments=comments,
+                           RULES=RULES)
+
+
+def _invite_label(invite_id):
+    if not invite_id:
+        return ""
+    inv = query("SELECT * FROM invites WHERE id = ?", (invite_id,), one=True)
+    if not inv:
+        return ""
+    return ("Founding member invite" if inv["founding"] else "Invite") + (
+        f" ({inv['label']})" if inv["label"] else "")
 
 
 @bp.route("/user/<int:user_id>", methods=["POST"])
@@ -51,10 +65,15 @@ def decide_post(post_id):
     if post["user_id"] == g.user["id"]:
         flash("Another moderator has to review your own posts.")
         return redirect(url_for("moderation.queue"))
+    rule = request.form.get("rule", "")
+    if decision == "rejected" and rule not in RULES:
+        flash("Choose which rule the post breaks before holding it.")
+        return redirect(url_for("moderation.queue"))
     execute("UPDATE posts SET status = ?, reviewed_by = ?, reviewed_at = datetime('now'),"
-            " moderator_note = ? WHERE id = ?",
-            (decision, g.user["id"], request.form.get("note", "").strip(), post_id))
-    flash("Post approved." if decision == "approved" else "Post declined. The author can see your note.")
+            " moderator_note = ?, hold_rule = ? WHERE id = ?",
+            (decision, g.user["id"], request.form.get("note", "").strip(),
+             rule if decision == "rejected" else "", post_id))
+    flash("Post approved." if decision == "approved" else "Post held. The author can see the rule and your note.")
     return redirect(url_for("moderation.queue"))
 
 

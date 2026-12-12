@@ -87,6 +87,25 @@ It asks for your email, name, address and a password.
 
 ---
 
+## Launching in one neighborhood (like Horace Mann)
+
+Sign in as an admin and click **Settings**:
+
+- **Pilot neighborhood name:** shown on the sign-up page and flyers.
+- **Allowed streets:** one street per line (for example `8th St N`). Only addresses on those streets can sign up. Spelling is forgiving: "Eighth Street North" matches "8th St N".
+- **Require an invite code:** turn on while you're bringing in founding members.
+
+Then, under **Moderate**:
+
+- **Invite codes:** make a batch (for example 25 founding-member codes). Each code works once, and founding members are marked as such.
+- **Printable sign-up flyer:** a page with a QR code that phones can scan to reach the sign-up page, plus the invite code if you pick one. Print it for door hangers. (Set `SITE_URL` to your real web address first, so the QR code points to the live site.)
+- **Holding a post:** moderators must pick which rule a post breaks and can add a kind note. The author sees both. The public **Moderation report** page (linked at the bottom of every page) shows monthly totals by rule, with no names or content.
+- **City answers:** staff can tick "Post as an official city answer" on a post or reply. It's shown with a "City answer" label, their name and the date.
+
+To rename the site (for example to "Horace Mann Neighbors"), set the `SITE_NAME` setting.
+
+---
+
 ## Updating the permit clock
 
 1. Download the latest export from the City of Fargo permit portal (the "issued permits" list or the "commercial plan reviews" list) as a CSV file.

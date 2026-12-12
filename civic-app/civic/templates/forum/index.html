@@ -10,7 +10,7 @@
 {% for p in posts %}
 <article class="item">
   <h3><a href="{{ url_for('forum.show', post_id=p.id) }}">{{ p.title }}</a></h3>
-  <p class="muted">{{ p.full_name }}{% if p.neighborhood %}, {{ p.neighborhood }}{% endif %} · {{ p.created_at|nice_date }} · {{ counts.get(p.id, 0) }} replies</p>
+  <p class="muted">{% if p.kind == 'city_answer' %}<span class="badge city">City answer</span> {% endif %}{{ p.full_name }}{% if p.neighborhood %}, {{ p.neighborhood }}{% endif %} · {{ p.created_at|nice_date }} · {{ counts.get(p.id, 0) }} replies</p>
   {{ p.body|truncate(240)|paragraphs }}
 </article>
 {% else %}<p>No posts yet. Be the first to say hello.</p>{% endfor %}

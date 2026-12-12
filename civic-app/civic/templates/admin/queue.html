@@ -1,11 +1,14 @@
 {% extends "base.html" %}{% block title %}Moderate{% endblock %}
 {% block body %}
-<div class="row-between"><h1>Moderation queue</h1>{% if me.role == 'admin' %}<a href="{{ url_for('moderation.people') }}">People and roles</a>{% endif %}</div>
-<p class="muted">Approve what's true, local and kind enough. When you decline, leave a short note: the author sees it.</p>
+<div class="row-between"><h1>Moderation queue</h1><span>{% if me.role == 'admin' %}<a href="{{ url_for('moderation.people') }}">People and roles</a> · <a href="{{ url_for('pilot.invites') }}">Invite codes</a> · {% endif %}<a href="{{ url_for('pilot.flyer') }}">Printable sign-up flyer</a></span></div>
+<p class="muted">Approve what's true, local and kind enough. When you hold a post, name the rule and leave a short, kind note: the author sees both. Monthly counts by rule are public on the <a href="{{ url_for('pilot.transparency') }}">transparency page</a>.</p>
 
 <h2>New residents to verify ({{ users|length }})</h2>
 {% for u in users %}<div class="mod">
   <p><strong>{{ u.full_name }}</strong> · {{ u.email }} · {{ u.street_address }}{% if u.neighborhood %} ({{ u.neighborhood }}){% endif %} · joined {{ u.created_at|nice_date }}</p>
+  <p>{% if u.street_ok %}<span class="badge on_track">Street is in the pilot area</span>{% else %}<span class="badge over">Street not on the allowed list</span>{% endif %}
+  {% if u.invite_label %}<span class="badge stale">{{ u.invite_label }}</span>{% endif %}</p>
+  <p class="hint">Check the address the way your team agreed: a utility bill, a lease, a driver's license, or meeting in person. Note how you checked.</p>
   <form method="post" action="{{ url_for('moderation.decide_user', user_id=u.id) }}" class="inline-form">
     {% include "_csrf.html" %}
     <input name="note" placeholder="How you checked, or why not (private)">
@@ -16,13 +19,14 @@
 
 <h2>Posts and replies ({{ posts|length }})</h2>
 {% for p in posts %}<div class="mod">
-  <p><strong>{{ p.title or 'Reply to: ' ~ p.parent_title }}</strong> · {{ p.full_name }} · {{ p.created_at|nice_date }}</p>
+  <p><strong>{{ p.title or 'Reply to: ' ~ p.parent_title }}</strong> · {{ p.full_name }} · {{ p.created_at|nice_date }}{% if p.kind == 'city_answer' %} <span class="badge city">City answer</span>{% endif %}</p>
   {{ p.body|paragraphs }}
   <form method="post" action="{{ url_for('moderation.decide_post', post_id=p.id) }}" class="inline-form">
     {% include "_csrf.html" %}
-    <input name="note" placeholder="Note to the author (shown if declined)">
+    <select name="rule"><option value="">Rule (needed to hold)</option>{% for k, r in RULES.items() %}<option value="{{ k }}">{{ r[0] }}</option>{% endfor %}</select>
+    <input name="note" placeholder="Kind note to the author (shown if held)">
     <button name="decision" value="approved" class="button small">Approve</button>
-    <button name="decision" value="rejected" class="button small secondary">Decline</button>
+    <button name="decision" value="rejected" class="button small secondary">Hold</button>
   </form></div>
 {% else %}<p class="muted">Nothing waiting.</p>{% endfor %}
 

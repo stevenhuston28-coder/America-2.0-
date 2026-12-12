@@ -24,7 +24,25 @@ def init_db():
     db = get_db()
     schema = (Path(__file__).parent / "schema.sql").read_text()
     db.executescript(schema)
+    _add_missing_columns(db)
     db.commit()
+
+
+# Columns added after the first release. Older databases get them on startup,
+# so nobody has to start over when the app is updated.
+NEW_COLUMNS = [
+    ("users", "invite_id", "INTEGER REFERENCES invites(id)"),
+    ("users", "founding_member", "INTEGER NOT NULL DEFAULT 0"),
+    ("posts", "kind", "TEXT NOT NULL DEFAULT 'post'"),  # post | city_answer
+    ("posts", "hold_rule", "TEXT NOT NULL DEFAULT ''"),
+]
+
+
+def _add_missing_columns(db):
+    for table, column, decl in NEW_COLUMNS:
+        have = {r[1] for r in db.execute(f"PRAGMA table_info({table})")}
+        if column not in have:
+            db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {decl}")
 
 
 def query(sql, args=(), one=False):
@@ -39,3 +57,13 @@ def execute(sql, args=()):
     cur = db.execute(sql, args)
     db.commit()
     return cur.lastrowid
+
+
+def get_setting(key, default=""):
+    row = query("SELECT value FROM settings WHERE key = ?", (key,), one=True)
+    return row["value"] if row else default
+
+
+def set_setting(key, value):
+    execute("INSERT INTO settings (key, value) VALUES (?, ?)"
+            " ON CONFLICT(key) DO UPDATE SET value = excluded.value", (key, value))

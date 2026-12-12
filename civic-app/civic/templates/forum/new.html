@@ -5,6 +5,7 @@
   {% include "_csrf.html" %}
   <label>Title <input name="title" value="{{ form.title }}" required maxlength="140"></label>
   <label>Message <textarea name="body" rows="8" required maxlength="5000">{{ form.body }}</textarea></label>
+  {% if me.role in ('staff','admin') %}<label class="check"><input type="checkbox" name="city_answer" value="1"> Post as an official city answer (shows your name and the date)</label>{% endif %}
   <div class="hint">
     <p><strong>Before you post.</strong> A moderator will read this before your neighbors do.</p>
     <ul><li>Say what you saw or what you think, and how you know.</li>

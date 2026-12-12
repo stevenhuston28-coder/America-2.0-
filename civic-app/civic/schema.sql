@@ -102,3 +102,21 @@ CREATE TABLE IF NOT EXISTS permits (
 CREATE INDEX IF NOT EXISTS idx_posts_status ON posts(status, created_at);
 CREATE INDEX IF NOT EXISTS idx_comments_project ON project_comments(project_id, status);
 CREATE INDEX IF NOT EXISTS idx_permits_source ON permits(source, issued_on);
+
+-- Site settings that admins can change from the website.
+CREATE TABLE IF NOT EXISTS settings (
+    key             TEXT PRIMARY KEY,
+    value           TEXT NOT NULL DEFAULT ''
+);
+
+-- Invite codes, e.g. for the founding members of a pilot neighborhood.
+CREATE TABLE IF NOT EXISTS invites (
+    id              INTEGER PRIMARY KEY,
+    code            TEXT NOT NULL UNIQUE,
+    label           TEXT NOT NULL DEFAULT '',
+    founding        INTEGER NOT NULL DEFAULT 0,
+    max_uses        INTEGER NOT NULL DEFAULT 1,
+    uses            INTEGER NOT NULL DEFAULT 0,
+    created_by      INTEGER REFERENCES users(id),
+    created_at      TEXT NOT NULL DEFAULT (datetime('now'))
+);

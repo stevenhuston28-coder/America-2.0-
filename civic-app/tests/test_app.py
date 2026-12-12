@@ -160,3 +160,83 @@ def test_digest_send_endpoint_needs_token(app):
     assert c.post("/digest/send", headers={"Authorization": "Bearer nope"}).status_code == 403
     r = c.post("/digest/send", headers={"Authorization": "Bearer s3cret"})
     assert r.get_json() == {"handled": 3}
+
+
+def test_normalize_street():
+    from civic.pilot import normalize_street
+    assert normalize_street("1312 Eighth Street North, Apt 2") == "8 st n"
+    assert normalize_street("1312 8th St. N") == "8 st n"
+    assert normalize_street("0 8 St N") == "8 st n"
+
+
+def test_allowed_streets_and_invites(app, client):
+    from civic.db import set_setting
+    with app.app_context():
+        set_setting("allowed_streets", "8th St N\n10th Ave N")
+        set_setting("require_invite", "1")
+        execute("INSERT INTO invites (code, founding, max_uses) VALUES ('ABCD2345', 1, 1)")
+    base = {"full_name": "Pat Pilot", "email": "p@x.org", "password": "longpassword", "pledge": "1"}
+    r = client.post("/join", data=dict(base, street_address="5 Elm St", invite="ABCD2345"),
+                    follow_redirects=True)
+    assert b"only open to residents" in r.data
+    r = client.post("/join", data=dict(base, street_address="1010 Eighth Street North"),
+                    follow_redirects=True)
+    assert b"need an invite code" in r.data
+    client.post("/join", data=dict(base, street_address="1010 Eighth Street North",
+                                   invite="abcd2345"))
+    with app.app_context():
+        u = query("SELECT * FROM users WHERE email='p@x.org'", one=True)
+        assert u["founding_member"] == 1 and u["status"] == "pending"
+        assert query("SELECT uses FROM invites", one=True)["uses"] == 1
+    client.post("/signout")
+    r = client.post("/join", data=dict(base, email="q@x.org", street_address="1 8th St N",
+                                       invite="ABCD2345"), follow_redirects=True)
+    assert b"already been used" in r.data
+
+
+def test_hold_needs_rule_and_shows_in_report(app, client):
+    login(client, "res@x.org")
+    client.post("/forum/new", data={"title": "Rumor", "body": "I heard..."})
+    with app.app_context():
+        pid = query("SELECT id FROM posts", one=True)["id"]
+    client.post("/signout")
+    login(client, "mod@x.org")
+    client.post(f"/moderate/post/{pid}", data={"decision": "rejected"})
+    with app.app_context():
+        assert query("SELECT status FROM posts", one=True)["status"] == "pending"
+    client.post(f"/moderate/post/{pid}", data={"decision": "rejected", "rule": "unverified_claim",
+                                               "note": "Can you say where you heard it?"})
+    r = client.get("/transparency")
+    assert b"States a rumor as fact" in r.data and b"I heard" not in r.data
+
+
+def test_city_answer_only_for_staff(app, client):
+    login(client, "res@x.org")
+    client.post("/forum/new", data={"title": "Q", "body": "b", "city_answer": "1"})
+    client.post("/signout")
+    login(client, "staff@x.org")
+    client.post("/forum/new", data={"title": "A", "body": "b", "city_answer": "1"})
+    with app.app_context():
+        kinds = [r["kind"] for r in query("SELECT kind FROM posts ORDER BY id")]
+    assert kinds == ["post", "city_answer"]
+
+
+def test_flyer_has_qr_and_code(app, client):
+    login(client, "mod@x.org")
+    r = client.get("/moderate/flyer?code=ABCD2345")
+    assert b"<svg" in r.data and b"invite=ABCD2345" in r.data
+
+
+def test_old_database_gets_new_columns(tmp_path):
+    import sqlite3
+    from civic import create_app
+    db = tmp_path / "old.db"
+    con = sqlite3.connect(db)
+    con.execute("CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, parent_id INTEGER,"
+                " title TEXT, body TEXT, status TEXT, reviewed_by INTEGER, reviewed_at TEXT,"
+                " moderator_note TEXT, created_at TEXT)")
+    con.commit()
+    con.close()
+    create_app({"TESTING": True, "DATABASE": str(db), "SECRET_KEY": "x"})
+    cols = {r[1] for r in sqlite3.connect(db).execute("PRAGMA table_info(posts)")}
+    assert {"kind", "hold_rule"} <= cols

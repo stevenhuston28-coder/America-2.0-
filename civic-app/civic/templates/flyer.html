@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Join {{ site_name }}</title>
+<style>
+body{font:18px/1.5 system-ui,sans-serif;color:#1d2430;margin:0}
+.sheet{max-width:640px;margin:24px auto;padding:36px;border:2px dashed #c5ccd6;border-radius:16px;text-align:center}
+h1{font-size:34px;margin:0 0 6px}.lead{font-size:20px}
+.qr svg{width:240px;height:240px}.url{font-family:monospace;font-size:15px;word-break:break-all}
+.code{font-size:28px;letter-spacing:4px;font-weight:700;border:2px solid #1d2430;display:inline-block;padding:6px 16px;border-radius:8px}
+ul{text-align:left;display:inline-block;margin:8px 0}.noprint{text-align:center;margin:16px}
+@media print{.noprint{display:none}.sheet{border:none;margin:0 auto}}
+</style></head><body>
+<p class="noprint"><button onclick="window.print()">Print this page</button> <a href="{{ url_for('moderation.queue') }}">Back</a></p>
+<div class="sheet">
+  <h1>{{ site_name }}</h1>
+  <p class="lead">A neighbors' forum for {{ pilot_area() or city_name }}. Real names. Human moderators. No ads, no likes, no algorithm. One short digest a day.</p>
+  <div class="qr">{{ qr }}</div>
+  <p>Scan with your phone's camera, or type:<br><span class="url">{{ url }}</span></p>
+  {% if code %}<p>Your invite code<br><span class="code">{{ code }}</span></p>{% endif %}
+  <ul><li>Talk with verified neighbors</li><li>Weigh in on new housing nearby</li><li>See how long city permits take</li></ul>
+</div>
+</body></html>

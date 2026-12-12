@@ -71,20 +71,31 @@ def role_required(role):
 
 
 def create_user(email, password, full_name, street_address, neighborhood="",
-                role="resident", status="pending"):
+                role="resident", status="pending", invite_id=None, founding=0):
     return execute(
         "INSERT INTO users (email, password_hash, full_name, street_address,"
-        " neighborhood, role, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        " neighborhood, role, status, invite_id, founding_member)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (email.strip().lower(), generate_password_hash(password), full_name.strip(),
-         street_address.strip(), neighborhood.strip(), role, status),
+         street_address.strip(), neighborhood.strip(), role, status, invite_id, founding),
     )
 
 
 @bp.route("/join", methods=["GET", "POST"])
 def register():
-    form = request.form
+    from .pilot import find_invite, invite_required, pilot_area, street_allowed, use_invite
+    form = request.form if request.method == "POST" else {"invite": request.args.get("invite", "")}
     if request.method == "POST":
         errors = []
+        invite = find_invite(form.get("invite"))
+        if form.get("invite", "").strip() and not invite:
+            errors.append("That invite code isn't valid or has already been used.")
+        elif invite_required() and not invite:
+            errors.append("Right now you need an invite code to join. Ask a neighbor who's already a member.")
+        if not street_allowed(form.get("street_address", "")):
+            area = pilot_area() or "the pilot neighborhood"
+            errors.append(f"For now we're only open to residents of {area}. "
+                          "We hope to open to your street soon.")
         email = form.get("email", "").strip().lower()
         name = form.get("full_name", "").strip()
         address = form.get("street_address", "").strip()
@@ -102,7 +113,11 @@ def register():
         if query("SELECT 1 FROM users WHERE email = ?", (email,), one=True):
             errors.append("That email already has an account. Try signing in.")
         if not errors:
-            uid = create_user(email, password, name, address, form.get("neighborhood", ""))
+            uid = create_user(email, password, name, address, form.get("neighborhood", ""),
+                              invite_id=invite["id"] if invite else None,
+                              founding=invite["founding"] if invite else 0)
+            if invite:
+                use_invite(invite["id"])
             session.clear()
             session["user_id"] = uid
             flash("Welcome! A moderator will verify your address, usually within a day or two.")

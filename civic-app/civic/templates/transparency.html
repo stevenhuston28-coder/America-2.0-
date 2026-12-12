@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Moderation report{% endblock %}
+{% block body %}
+<h1>Moderation report</h1>
+<p>Every post here is read by a volunteer moderator first. When a post is held, the moderator names one of the rules below. These are the monthly totals. They show no names and no post content.</p>
+{% for month, m in months.items() %}
+<section class="card" style="margin:14px 0">
+  <h2 style="margin-top:0">{{ month }}</h2>
+  <p>{{ m.approved }} posts and replies approved, {{ m.held }} held{% if joins.get(month) %}. New residents verified: {{ joins[month].get('verified', 0) }}{% if joins[month].get('rejected') %}, sign-ups declined: {{ joins[month].rejected }}{% endif %}{% endif %}.</p>
+  {% if m.held %}<table class="data"><thead><tr><th>Rule</th><th>Held</th></tr></thead><tbody>
+  {% for k, n in m.rules|dictsort %}<tr><td>{{ RULES[k][0] if k in RULES else k }}</td><td class="num">{{ n }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+</section>
+{% else %}<p class="muted">Nothing to report yet.</p>{% endfor %}
+<h2>The rules</h2>
+<dl>{% for k, r in RULES.items() %}<dt><strong>{{ r[0] }}</strong></dt><dd>{{ r[1] }}</dd>{% endfor %}</dl>
+{% endblock %}

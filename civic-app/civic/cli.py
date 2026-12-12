@@ -95,6 +95,22 @@ def seed(app):
     execute("INSERT INTO posts (user_id, title, body) VALUES (?, ?, ?)",
             (ids["dev@example.org"], "Lost cat near Southpointe",
              "Grey tabby, answers to Pickles. Please text if you see him."))
+    execute("INSERT INTO posts (user_id, title, body, status, reviewed_by, reviewed_at,"
+            " hold_rule, moderator_note) VALUES (?, ?, ?, 'rejected', ?, datetime('now'), ?, ?)",
+            (ids["dev@example.org"], "Heard the school is closing",
+             "Someone told me the elementary school is closing next year.", mod,
+             "unverified_claim", "Could you share where you heard this? Or post it as a question."))
+    q = post("ana@example.org", "When will the 8th Street potholes be fixed?",
+             "There are three deep ones between 12th and 13th Ave. Has anyone heard a date?")
+    execute("INSERT INTO posts (user_id, parent_id, body, kind, status, reviewed_by, reviewed_at)"
+            " VALUES (?, ?, ?, 'city_answer', 'approved', ?, datetime('now'))",
+            (ids["staff@example.org"], q, "Thanks for flagging these. Street crews have 8th Street"
+             " on next Tuesday's patching list, weather permitting.", mod))
+    from .db import set_setting
+    set_setting("pilot_area", "Horace Mann")
+    for code in ("FOUND3R1", "FOUND3R2", "FOUND3R3"):
+        execute("INSERT INTO invites (code, label, founding) VALUES (?, 'Founding members', 1)",
+                (code,))
 
     staff = ids["staff@example.org"]
     for title, summary, src, url in [

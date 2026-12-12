@@ -63,3 +63,5 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .end{text-align:center;color:var(--muted);margin-top:36px}
 .foot{color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding:16px 20px 40px}
 @media (max-width:640px){body{font-size:16px}h1{font-size:25px}.who{margin-left:0}}
+.badge.city{background:#1f5d99;color:#fff}
+.reply.city-answer{border:2px solid var(--accent)}

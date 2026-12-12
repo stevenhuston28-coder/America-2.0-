@@ -22,6 +22,7 @@
       {% if me %}
         {% if me.role in ('moderator','admin') %}<a href="{{ url_for('moderation.queue') }}">Moderate</a>{% endif %}
         {% if me.role in ('staff','admin') %}<a href="{{ url_for('moderation.upload_permits') }}">Staff</a>{% endif %}
+        {% if me.role == 'admin' %}<a href="{{ url_for('pilot.settings') }}">Settings</a>{% endif %}
         <a href="{{ url_for('auth.account') }}">{{ me.full_name }}</a>
         <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -42,7 +43,7 @@
 </main>
 <footer class="wrap foot">
   <p>{{ site_name }} is a civic space for {{ city_name }} residents. Real names, human moderators, no likes, no algorithm.
-  <a href="{{ url_for('about') }}">How this works</a>.</p>
+  <a href="{{ url_for('about') }}">How this works</a> · <a href="{{ url_for('pilot.transparency') }}">Moderation report</a>.</p>
 </footer>
 </body>
 </html>
