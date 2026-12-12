@@ -1,0 +1,273 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.pc { display: flex; flex-direction: column; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.pc-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.pc-lede { font-size: var(--cds-font-size-body); margin: var(--cds-gap-xs) 0 0; max-width: 62ch; }
+.pc-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 0; }
+.pc-bar { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
+.pc-bar label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pc-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--cds-gap-md); }
+.pc-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.pc-tile-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+.pc-tile-value { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: var(--cds-gap-xs) 0; min-height: 1.2em; }
+.pc-tile-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+.pc-h { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.pc-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-md); }
+.pc-chart { position: relative; min-height: 260px; }
+.pc-chart svg { display: block; width: 100%; }
+.pc-chart .tick text, .pc-chart .pc-axis-label { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.pc-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+.pc-tablewrap { overflow-x: auto; }
+.pc-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.pc-table th { text-align: left; color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.pc-table td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: middle; }
+.pc-table td.pc-num, .pc-table th.pc-num { text-align: right; }
+.pc-clock { display: flex; align-items: center; gap: var(--cds-gap-xs); min-width: 140px; }
+.pc-clock-track { position: relative; flex: 1; height: 8px; border-radius: 4px; background: var(--cds-chart-grid); }
+.pc-clock-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+.pc-clock-mark { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--cds-chart-reference); }
+.pc-late { color: var(--color-bad); font-weight: var(--cds-font-weight-medium); }
+.pc-err { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+.pc details { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pc details p, .pc details li { max-width: 70ch; }
+</style>
+
+<div class="pc">
+  <header id="top">
+    <h1 class="pc-title">Permit clock</h1>
+    <p class="pc-lede">Median time from a complete application to a decision is <b data-draw="kpi" data-source="kpis" data-field="median_days" data-row="0" data-fmt="days" class="dash-skeleton">—</b> against a 60-day target, and <b data-draw="kpi" data-source="kpis" data-field="pct_on_target" data-row="0" data-fmt="pct" class="dash-skeleton">—</b> of decisions met it. <span data-draw="kpi" data-source="kpis" data-field="overdue_count" data-row="0" data-fmt="int" class="dash-skeleton">—</span> open applications are past the target today.</p>
+    <p class="pc-note">Prototype for a civic-stack pilot. Every application here is made-up sample data for an imaginary town, not a real place.</p>
+  </header>
+
+  <div class="pc-bar">
+    <label for="pc-type">Housing type</label>
+    <select id="pc-type" class="dash-select" aria-label="Housing type">
+      <option value="">All housing types</option>
+      <option value="ADU">ADU</option>
+      <option value="Single-family">Single-family</option>
+      <option value="Duplex">Duplex</option>
+      <option value="Fourplex">Fourplex</option>
+      <option value="Multifamily">Multifamily</option>
+    </select>
+  </div>
+
+  <section class="pc-tiles" id="headline">
+    <div class="pc-card" id="tile-median" data-embeddable>
+      <p class="pc-tile-label">Median days to decision</p>
+      <p class="pc-tile-value"><span data-draw="kpi" data-source="kpis" data-field="median_days" data-row="0" data-fmt="int" class="dash-skeleton">—</span></p>
+      <p class="pc-tile-sub">Complete application to decision, 2026. Target 60.</p>
+    </div>
+    <div class="pc-card" id="tile-on-target" data-embeddable>
+      <p class="pc-tile-label">Decided within 60 days</p>
+      <p class="pc-tile-value"><span data-draw="kpi" data-source="kpis" data-field="pct_on_target" data-row="0" data-fmt="pct" class="dash-skeleton">—</span></p>
+      <p class="pc-tile-sub">Share of 2026 decisions that met the target</p>
+    </div>
+    <div class="pc-card" id="tile-open" data-embeddable>
+      <p class="pc-tile-label">Open applications</p>
+      <p class="pc-tile-value"><span data-draw="kpi" data-source="kpis" data-field="open_count" data-row="0" data-fmt="int" class="dash-skeleton">—</span></p>
+      <p class="pc-tile-sub"><span data-draw="kpi" data-source="kpis" data-field="overdue_count" data-row="0" data-fmt="int" class="dash-skeleton">—</span> past the 60-day target</p>
+    </div>
+    <div class="pc-card" id="tile-units" data-embeddable>
+      <p class="pc-tile-label">Homes approved</p>
+      <p class="pc-tile-value"><span data-draw="kpi" data-source="kpis" data-field="units_approved" data-row="0" data-fmt="int" class="dash-skeleton">—</span></p>
+      <p class="pc-tile-sub">Units in applications approved in 2026</p>
+    </div>
+  </section>
+
+  <section class="pc-card" id="trend" data-embeddable>
+    <h2 class="pc-h">Median days to decision, by month decided</h2>
+    <p class="pc-sub">Bars past the dashed 60-day line missed the target. Point at a bar for its count.</p>
+    <div class="pc-chart dash-skeleton" data-draw="month-chart" data-source="by_month"></div>
+  </section>
+
+  <section class="pc-card" id="open" data-embeddable>
+    <h2 class="pc-h">Open applications, longest wait first</h2>
+    <p class="pc-sub">The clock starts when an application is complete. The tick on each bar is the 60-day target.</p>
+    <div class="pc-tablewrap">
+      <table class="pc-table" data-source="open_list" data-row-key="permit_id">
+        <thead>
+          <tr>
+            <th data-field="permit_id">Permit</th>
+            <th data-field="housing_type">Type</th>
+            <th data-field="units" class="pc-num">Homes</th>
+            <th data-field="area">Area</th>
+            <th data-field="review_path">Review path</th>
+            <th data-field="stage">Stage</th>
+            <th data-field="days">Days on clock</th>
+            <th data-field="next_step">Next step</th>
+            <th data-field="reviewer">Reviewer</th>
+          </tr>
+        </thead>
+        <tbody data-draw="open-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details id="about">
+    <summary>How the clock is counted, and how to load a real town's permits</summary>
+    <ul>
+      <li>The clock runs from the date an application is complete to the date of a decision (approved, denied or withdrawn). Applications still in the completeness check are listed but not on the clock.</li>
+      <li>The 60-day target is the town's own published goal, not a legal deadline. Open applications are counted to the latest date in the file.</li>
+      <li>Review path: "By-right" means a staff decision with no hearing; "Pre-approved plan" uses a town plan set; "Discretionary" needs a hearing.</li>
+      <li>To use real data, replace the attached file in Sources with a permit-system export that has these columns: permit_id, housing_type, units, area, review_path, submitted, complete, decided, outcome, stage, reviewer, next_step. Dates as YYYY-MM-DD.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+window.PC_TARGET = 60;
+const pcDay = (s) => (s ? Date.parse(s) / 864e5 : null);
+const pcMedian = (xs) => { const a = xs.filter((x) => x != null).sort((p, q) => p - q); if (!a.length) return null; const m = Math.floor(a.length / 2); return a.length % 2 ? a.at(m) : (a.at(m - 1) + a.at(m)) / 2; };
+window.pcDay = pcDay; window.pcMedian = pcMedian;
+
+dash.calc('clock', {
+  inputs: ['permits'],
+  title: 'Clock for each application',
+  description: 'Days from a complete application to its decision, or to the latest date in the file if still open, filtered by the housing type chosen on the page.',
+  fn: (permits) => {
+    const type = dash.params().type || '';
+    const dates = permits.flatMap((r) => [r.submitted, r.complete, r.decided]).filter(Boolean);
+    const asOf = dates.reduce((m, d) => (d > m ? d : m), '');
+    return permits.filter((r) => !type || r.housing_type === type).map((r) => {
+      const open = !r.decided;
+      const days = r.complete ? Math.round((r.decided ? pcDay(r.decided) : pcDay(asOf)) - pcDay(r.complete)) : null;
+      return {
+        permit_id: r.permit_id, housing_type: r.housing_type, units: Number(r.units), area: r.area,
+        review_path: r.review_path, stage: r.stage, next_step: r.next_step, reviewer: r.reviewer,
+        outcome: r.outcome || '', decided_month: r.decided ? r.decided.slice(0, 7) : '',
+        open, days, on_target: days == null ? null : days <= 60, as_of: asOf
+      };
+    });
+  }
+});
+
+dash.calc('kpis', {
+  inputs: ['clock'],
+  title: 'Headline figures',
+  description: 'Median days and share decided within the 60-day target for applications decided in 2026; open and overdue counts; homes in approved applications.',
+  fn: (clock) => {
+    const decided = clock.filter((r) => !r.open && r.days != null);
+    const open = clock.filter((r) => r.open);
+    const med = pcMedian(decided.map((r) => r.days));
+    return [{
+      median_days: med == null ? null : Math.round(med),
+      pct_on_target: decided.length ? Math.round(100 * decided.filter((r) => r.on_target).length / decided.length) : null,
+      decided_count: decided.length,
+      open_count: open.length,
+      overdue_count: open.filter((r) => r.days != null && r.days > 60).length,
+      units_approved: clock.filter((r) => r.outcome === 'Approved').reduce((s, r) => s + r.units, 0)
+    }];
+  }
+});
+
+dash.calc('by_month', {
+  inputs: ['clock'],
+  title: 'Median days by month decided',
+  description: 'For each month, the median days from complete application to decision among applications decided that month.',
+  fn: (clock) => {
+    const groups = d3.group(clock.filter((r) => !r.open && r.days != null), (r) => r.decided_month);
+    return Array.from(groups, ([month, rs]) => ({ month, median_days: Math.round(pcMedian(rs.map((r) => r.days))), decided: rs.length }))
+      .sort((a, b) => d3.ascending(a.month, b.month));
+  }
+});
+
+dash.calc('open_list', {
+  inputs: ['clock'],
+  title: 'Open applications',
+  description: 'Applications without a decision, longest time on the clock first; those still in the completeness check come last.',
+  fn: (clock) => clock.filter((r) => r.open).sort((a, b) => d3.descending(a.days ?? -1, b.days ?? -1))
+});
+</script>
+
+<script>
+(() => {
+  const sel = document.querySelectorAll('#pc-type');
+  sel.forEach((s) => {
+    s.value = dash.params().type || '';
+    s.addEventListener('change', () => dash.setParams({ type: s.value || null }));
+  });
+
+  const fmt = { int: (v) => d3.format(',')(v), pct: (v) => v + '%', days: (v) => v + ' days' };
+
+  dash.draw('kpi', (el) => {
+    const k = dash.data('kpis');
+    if (k.status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    const row = (k.data || []).at(0);
+    const v = row ? row[el.dataset.field] : null;
+    el.textContent = k.status === 'ok' && v != null ? (fmt[el.dataset.fmt] || String)(v) : '—';
+  });
+
+  dash.draw('month-chart', (el) => {
+    const d = dash.data('by_month');
+    if (d.status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    el.replaceChildren();
+    if (d.status === 'error') { const p = document.createElement('p'); p.className = 'pc-err'; p.textContent = 'This chart could not load.'; el.append(p); return; }
+    const rows = d.status === 'ok' ? d.data : [];
+    if (!rows.length) { const p = document.createElement('p'); p.className = 'pc-sub'; p.textContent = 'No decisions for this selection yet.'; el.append(p); return; }
+    const T = window.PC_TARGET;
+    const W = Math.max(280, el.clientWidth), H = 240, m = { t: 16, r: 12, b: 28, l: 36 };
+    const x = d3.scaleBand().domain(rows.map((r) => r.month)).range([m.l, W - m.r]).padding(0.25);
+    const y = d3.scaleLinear().domain([0, Math.max(T * 1.25, d3.max(rows, (r) => r.median_days))]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Median days from complete application to decision, by month decided, against a 60-day target');
+    const mon = d3.utcFormat('%b');
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSizeOuter(0).tickFormat((s) => mon(new Date(s + '-01T00:00:00Z'))))
+      .call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)')).call((g) => g.selectAll('line').remove());
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)))
+      .call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
+    const tip = d3.select(el).append('div').attr('class', 'pc-tip').style('opacity', 0);
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (r) => x(r.month)).attr('width', x.bandwidth())
+      .attr('y', (r) => y(r.median_days)).attr('height', (r) => y(0) - y(r.median_days)).attr('rx', 2)
+      .style('fill', (r) => (r.median_days > T ? 'var(--cds-chart-status-critical)' : dash.colors[0]))
+      .attr('data-source', 'by_month').attr('data-field', 'median_days').attr('data-where', (r) => 'month=' + r.month)
+      .on('pointerenter pointermove', (ev, r) => {
+        const [px, py] = d3.pointer(ev, el);
+        tip.style('opacity', 1).text(`${mon(new Date(r.month + '-01T00:00:00Z'))}: median ${r.median_days} days, ${r.decided} decided`)
+          .style('left', Math.min(px + 10, el.clientWidth - 200) + 'px').style('top', Math.max(0, py - 36) + 'px');
+      })
+      .on('pointerleave', () => tip.style('opacity', 0));
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(T)).attr('y2', y(T))
+      .style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 4').style('stroke-width', 1.25);
+    svg.append('text').attr('class', 'pc-axis-label').attr('x', W - m.r).attr('y', y(T) - 6).attr('text-anchor', 'end').text(T + '-day target');
+  });
+
+  dash.draw('open-rows', (tb) => {
+    const d = dash.data('open_list');
+    tb.replaceChildren();
+    if (d.status !== 'ok') {
+      const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 9;
+      td.textContent = d.status === 'error' ? 'This table could not load.' : '—';
+      if (d.status === 'error') td.className = 'pc-err';
+      tr.append(td); tb.append(tr); return;
+    }
+    const T = window.PC_TARGET;
+    const maxDays = Math.max(T * 1.5, d3.max(d.data, (r) => r.days) || 0);
+    if (!d.data.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 9; td.textContent = 'No open applications for this selection.'; tr.append(td); tb.append(tr); return; }
+    for (const r of d.data) {
+      const tr = document.createElement('tr');
+      const cell = (text, cls) => { const td = document.createElement('td'); if (cls) td.className = cls; td.textContent = text; tr.append(td); return td; };
+      cell(r.permit_id); cell(r.housing_type); cell(d3.format(',')(r.units), 'pc-num'); cell(r.area); cell(r.review_path); cell(r.stage);
+      const td = document.createElement('td');
+      if (r.days == null) { td.textContent = 'Not complete yet'; }
+      else {
+        const wrap = document.createElement('div'); wrap.className = 'pc-clock';
+        const track = document.createElement('div'); track.className = 'pc-clock-track';
+        const fill = document.createElement('div'); fill.className = 'pc-clock-fill';
+        fill.style.width = Math.min(100, 100 * r.days / maxDays) + '%';
+        fill.style.background = r.days > T ? 'var(--cds-chart-status-critical)' : dash.colors[0];
+        const mark = document.createElement('div'); mark.className = 'pc-clock-mark'; mark.style.left = (100 * T / maxDays) + '%';
+        track.append(fill, mark);
+        const num = document.createElement('span'); num.textContent = String(r.days); if (r.days > T) num.className = 'pc-late';
+        wrap.append(track, num); td.append(wrap);
+      }
+      tr.append(td);
+      cell(r.next_step); cell(r.reviewer);
+      tb.append(tr);
+    }
+  });
+})();
+</script>

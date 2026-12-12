@@ -1,0 +1,223 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.fg { display: flex; flex-direction: column; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.fg-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.fg-lede { font-size: var(--cds-font-size-body); margin: var(--cds-gap-xs) 0 0; max-width: 66ch; }
+.fg-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 0; max-width: 72ch; }
+.fg-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); }
+.fg-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.fg-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+.fg-value { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: var(--cds-gap-xs) 0; min-height: 1.2em; }
+.fg-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+.fg-h { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.fg-hint { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-md); }
+.fg-chart { position: relative; min-height: 220px; }
+.fg-chart svg { display: block; width: 100%; }
+.fg-chart .tick text, .fg-chart .fg-lbl { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.fg-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+.fg-scroll { overflow-x: auto; }
+.fg-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.fg-table th { text-align: left; color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.fg-table td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); }
+.fg-table .num { text-align: right; }
+.fg-late { color: var(--color-bad); font-weight: var(--cds-font-weight-medium); }
+.fg-err { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+.fg details { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.fg details li { max-width: 72ch; margin-bottom: var(--cds-gap-xs); }
+</style>
+
+<div class="fg">
+  <header id="top">
+    <h1 class="fg-title">Fargo permits: a first look</h1>
+    <p class="fg-lede">Fargo issued permits for <b data-draw="kpi" data-source="hk" data-field="homes" data-row="0" data-fmt="int" class="dash-skeleton">—</b> homes in the 90 days of this export. Of the commercial plan reviews filed this year, <b data-draw="kpi" data-source="rk" data-field="open_this_year" data-row="0" data-fmt="int" class="dash-skeleton">—</b> are still open, and the median one has waited <b data-draw="kpi" data-source="rk" data-field="median_age" data-row="0" data-fmt="days" class="dash-skeleton">—</b>.</p>
+    <p class="fg-note">From two reports on the City of Fargo permit portal, downloaded December 12, 2026. These exports have no application dates for issued permits, so this is not yet a full permit clock.</p>
+  </header>
+
+  <section class="fg-tiles" id="headline">
+    <div class="fg-card" id="tile-homes" data-embeddable>
+      <p class="fg-label">Homes in issued permits</p>
+      <p class="fg-value"><span data-draw="kpi" data-source="hk" data-field="homes" data-row="0" data-fmt="int" class="dash-skeleton">—</span></p>
+      <p class="fg-sub"><span data-draw="kpi" data-source="hk" data-field="housing_permits" data-row="0" data-fmt="int" class="dash-skeleton">—</span> permits with housing units, last 90 days</p>
+    </div>
+    <div class="fg-card" id="tile-same-month" data-embeddable>
+      <p class="fg-label">Housing permits issued in their filing month</p>
+      <p class="fg-value"><span data-draw="kpi" data-source="hk" data-field="pct_same_month" data-row="0" data-fmt="pct" class="dash-skeleton">—</span></p>
+      <p class="fg-sub">Estimate, reading the permit number's first four digits as year and month filed</p>
+    </div>
+    <div class="fg-card" id="tile-open" data-embeddable>
+      <p class="fg-label">Open commercial reviews filed in 2026</p>
+      <p class="fg-value"><span data-draw="kpi" data-source="rk" data-field="open_this_year" data-row="0" data-fmt="int" class="dash-skeleton">—</span></p>
+      <p class="fg-sub"><span data-draw="kpi" data-source="rk" data-field="over_60" data-row="0" data-fmt="int" class="dash-skeleton">—</span> open more than 60 days; <span data-draw="kpi" data-source="rk" data-field="revisions" data-row="0" data-fmt="int" class="dash-skeleton">—</span> waiting on revisions</p>
+    </div>
+    <div class="fg-card" id="tile-old" data-embeddable>
+      <p class="fg-label">Open reviews filed before 2026</p>
+      <p class="fg-value"><span data-draw="kpi" data-source="rk" data-field="older_open" data-row="0" data-fmt="int" class="dash-skeleton">—</span></p>
+      <p class="fg-sub">Back to 2019. Likely records never closed; worth asking the city</p>
+    </div>
+  </section>
+
+  <section class="fg-card" id="homes-by-month" data-embeddable>
+    <h2 class="fg-h">Homes in issued permits, by month issued</h2>
+    <p class="fg-hint">September and December are partial months in this export. Point at a bar for permits and homes.</p>
+    <div class="fg-chart dash-skeleton" data-draw="month-chart" data-source="units_by_month"></div>
+  </section>
+
+  <section class="fg-card" id="open-reviews" data-embeddable>
+    <h2 class="fg-h">Open commercial plan reviews filed in 2026, longest wait first</h2>
+    <p class="fg-hint">Days open counted to the newest filing date in the export. Red is past 60 days.</p>
+    <div class="fg-scroll">
+      <table class="fg-table" data-source="open_reviews" data-row-key="project">
+        <thead><tr>
+          <th data-field="project">Project</th>
+          <th data-field="type">Type</th>
+          <th data-field="address">Address</th>
+          <th data-field="filed">Filed</th>
+          <th data-field="days_open" class="num">Days open</th>
+          <th data-field="stage">Where it stands</th>
+        </tr></thead>
+        <tbody data-draw="review-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details id="about">
+    <summary>What these numbers can and cannot show</summary>
+    <ul>
+      <li>"Issued permits" is the city's report of all permits issued in the previous 90 days (September 14 to December 11, 2026). Homes are the report's Units column; 89 permits list units, mostly new buildings.</li>
+      <li>The report has no application date, so the true time from application to permit cannot be measured yet. The filing-month estimate assumes the first four digits of each permit number (for example 2612) are the year and month it was filed. That is an inference from the numbering, not something the city states.</li>
+      <li>"Commercial plan reviews" lists open reviews with a filing date and a status for each department. "Where it stands" is Revisions needed if any department asked for revisions, Denied if any denied it, All approved if every department approved or was not needed, and otherwise In review.</li>
+      <li>Next step: a public records request for application, completeness and decision dates for residential permits, which would let this page show a real permit clock.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+window.FG_TARGET = 60;
+const fgIso = (s) => { const m = String(s || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/); if (!m) return null; const y = m[3].length === 2 ? '20' + m[3] : m[3]; return `${y}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`; };
+const fgDays = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5);
+const fgMed = (xs) => { const a = xs.filter((x) => x != null).sort((p, q) => p - q); if (!a.length) return null; const m = Math.floor(a.length / 2); return a.length % 2 ? a.at(m) : (a.at(m - 1) + a.at(m)) / 2; };
+window.fgIso = fgIso;
+
+dash.calc('housing', {
+  inputs: ['issued'],
+  title: 'Issued permits with housing units',
+  description: 'Permits in the issued report whose Units column is above zero, with the filing month read from the permit number.',
+  fn: (issued) => issued.filter((r) => Number(r['Units']) > 0).map((r) => {
+    const iso = fgIso(r['Date Issued']); const p = String(r['Permit Number'] || '');
+    const fm = /^\d{4}-/.test(p) ? `20${p.slice(0, 2)}-${p.slice(2, 4)}` : null;
+    const lag = fm && iso ? (Number(iso.slice(0, 4)) - Number(fm.slice(0, 4))) * 12 + Number(iso.slice(5, 7)) - Number(fm.slice(5, 7)) : null;
+    return { permit: p, address: r['Address'], issued: iso, month: iso ? iso.slice(0, 7) : null, units: Number(r['Units']), work_class: r['Work Class'], filed_month: fm, months_to_issue: lag };
+  })
+});
+
+dash.calc('hk', {
+  inputs: ['housing'],
+  title: 'Housing headline figures',
+  description: 'Homes and permits with housing units, and the share issued in the same month the permit number suggests it was filed.',
+  fn: (housing) => {
+    const known = housing.filter((r) => r.months_to_issue != null);
+    return [{ homes: housing.reduce((s, r) => s + r.units, 0), housing_permits: housing.length, pct_same_month: known.length ? Math.round(100 * known.filter((r) => r.months_to_issue === 0).length / known.length) : null }];
+  }
+});
+
+dash.calc('units_by_month', {
+  inputs: ['housing'],
+  title: 'Homes by month issued',
+  description: 'Sum of housing units and count of permits for each month a permit was issued.',
+  fn: (housing) => {
+    const m = new Map();
+    for (const r of housing) { if (!r.month) continue; const g = m.get(r.month) || { month: r.month, homes: 0, permits: 0 }; g.homes += r.units; g.permits += 1; m.set(r.month, g); }
+    return [...m.values()].sort((a, b) => d3.ascending(a.month, b.month));
+  }
+});
+
+dash.calc('reviews_clean', {
+  inputs: ['reviews'],
+  title: 'Commercial plan reviews with days open',
+  description: 'Open reviews with a valid filing date, days open counted to the newest filing date in the export, and a summary of department statuses.',
+  fn: (reviews) => {
+    const rows = reviews.map((r) => ({ r, filed: fgIso(r['Filed']) })).filter((x) => x.filed && String(x.r['Project'] || '').trim());
+    const asOf = rows.reduce((m, x) => (x.filed > m ? x.filed : m), '');
+    return rows.map(({ r, filed }) => {
+      const v = ['Inspections', 'Planning', 'Engineering', 'Fire'].map((k) => r[k]);
+      const stage = v.includes('Revisions Needed') ? 'Revisions needed' : v.includes('Denied') ? 'Denied' : v.every((x) => ['Approved', 'N/A', 'Not Required'].includes(x)) ? 'All approved' : 'In review';
+      return { project: r['Project'].trim(), type: r['Type'], address: r['Address'], filed, year: Number(filed.slice(0, 4)), days_open: fgDays(asOf, filed), stage, as_of: asOf };
+    });
+  }
+});
+
+dash.calc('rk', {
+  inputs: ['reviews_clean'],
+  title: 'Commercial review headline figures',
+  description: 'Counts and median days open for reviews filed in the newest year in the export, plus the count filed in earlier years.',
+  fn: (reviews_clean) => {
+    const yr = d3.max(reviews_clean, (r) => r.year);
+    const cur = reviews_clean.filter((r) => r.year === yr);
+    const med = fgMed(cur.map((r) => r.days_open));
+    return [{ open_this_year: cur.length, median_age: med == null ? null : Math.round(med), over_60: cur.filter((r) => r.days_open > 60).length, revisions: cur.filter((r) => r.stage === 'Revisions needed').length, older_open: reviews_clean.filter((r) => r.year < yr).length }];
+  }
+});
+
+dash.calc('open_reviews', {
+  inputs: ['reviews_clean'],
+  title: 'Open reviews filed this year',
+  description: 'Reviews filed in the newest year in the export, longest open first.',
+  fn: (reviews_clean) => { const yr = d3.max(reviews_clean, (r) => r.year); return reviews_clean.filter((r) => r.year === yr).sort((a, b) => d3.descending(a.days_open, b.days_open)); }
+});
+</script>
+
+<script>
+(() => {
+  const fmt = { int: (v) => d3.format(',')(v), pct: (v) => v + '%', days: (v) => v + ' days' };
+  dash.draw('kpi', (el) => {
+    const id = el.dataset.source; const k = dash.data(id);
+    if (k.status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    const row = (k.data || []).at(0); const v = row ? row[el.dataset.field] : null;
+    el.textContent = k.status === 'ok' && v != null ? (fmt[el.dataset.fmt] || String)(v) : '—';
+  });
+
+  dash.draw('month-chart', (el) => {
+    const d = dash.data('units_by_month');
+    if (d.status === 'loading') return;
+    el.classList.remove('dash-skeleton'); el.replaceChildren();
+    if (d.status === 'error') { const p = document.createElement('p'); p.className = 'fg-err'; p.textContent = 'This chart could not load.'; el.append(p); return; }
+    const rows = d.status === 'ok' ? d.data : [];
+    if (!rows.length) { const p = document.createElement('p'); p.className = 'fg-hint'; p.textContent = 'No housing permits in this export.'; el.append(p); return; }
+    const W = Math.max(280, el.clientWidth), H = 220, m = { t: 20, r: 12, b: 28, l: 40 };
+    const x = d3.scaleBand().domain(rows.map((r) => r.month)).range([m.l, W - m.r]).padding(0.3);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.homes)]).nice().range([H - m.b, m.t]);
+    const mon = d3.utcFormat('%b %Y');
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Homes in issued permits by month issued');
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSizeOuter(0).tickFormat((s) => mon(new Date(s + '-01T00:00:00Z'))))
+      .call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)')).call((g) => g.selectAll('line').remove());
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)))
+      .call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
+    const tip = d3.select(el).append('div').attr('class', 'fg-tip').style('opacity', 0);
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (r) => x(r.month)).attr('width', x.bandwidth()).attr('y', (r) => y(r.homes)).attr('height', (r) => y(0) - y(r.homes)).attr('rx', 2)
+      .style('fill', dash.colors[0])
+      .attr('data-source', 'units_by_month').attr('data-field', 'homes').attr('data-where', (r) => 'month=' + r.month)
+      .on('pointerenter pointermove', (ev, r) => { const [px, py] = d3.pointer(ev, el); tip.style('opacity', 1).text(`${mon(new Date(r.month + '-01T00:00:00Z'))}: ${r.homes} homes in ${r.permits} permits`).style('left', Math.min(px + 10, el.clientWidth - 220) + 'px').style('top', Math.max(0, py - 36) + 'px'); })
+      .on('pointerleave', () => tip.style('opacity', 0));
+    svg.append('g').selectAll('text.fg-lbl').data(rows).join('text').attr('class', 'fg-lbl')
+      .attr('x', (r) => x(r.month) + x.bandwidth() / 2).attr('y', (r) => y(r.homes) - 6).attr('text-anchor', 'middle').text((r) => r.homes);
+  });
+
+  dash.draw('review-rows', (tb) => {
+    const d = dash.data('open_reviews'); tb.replaceChildren();
+    const one = (text, cls) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 6; td.textContent = text; if (cls) td.className = cls; tr.append(td); tb.append(tr); };
+    if (d.status === 'error') return one('This table could not load.', 'fg-err');
+    if (d.status !== 'ok') return one('—');
+    if (!d.data.length) return one('No open reviews filed this year.');
+    const T = window.FG_TARGET; const day = d3.utcFormat('%b %-d');
+    for (const r of d.data) {
+      const tr = document.createElement('tr');
+      const cell = (text, cls) => { const td = document.createElement('td'); td.textContent = text; if (cls) td.className = cls; tr.append(td); };
+      cell(r.project); cell(r.type || ''); cell(r.address || ''); cell(day(new Date(r.filed + 'T00:00:00Z'))); cell(String(r.days_open), 'num' + (r.days_open > T ? ' fg-late' : '')); cell(r.stage);
+      tb.append(tr);
+    }
+  });
+})();
+</script>

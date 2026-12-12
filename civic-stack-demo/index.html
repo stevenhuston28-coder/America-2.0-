@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Civic stack demo</title>
+<meta name="claude:search" content="A working demo of a local civic stack for a sample town: a neighbor digest with human moderation, project pages with a structured comment form, and staff notes on what they heard and what changed. Looks like a calm town noticeboard with tabs for digest, moderation, projects and notes. Also called a neighborhood forum, community bulletin or public comment tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#ece8e2);--muted:light-dark(#5d5750,#a8a199);--panel:light-dark(#ffffff,#211e1b);--line:light-dark(#cfc9c1,#3a3530);--brick:light-dark(#c8371e,#ff7a5c);--brick-ink:#fff;--ok:light-dark(#2f6b3a,#7fcf8c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 20px 64px}
+header h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;font-weight:700}
+header p{margin:0;max-width:68ch;color:var(--muted)}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin:24px 0 20px;border-bottom:2px solid var(--ink)}
+nav a{color:var(--ink);text-decoration:none;padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;gap:8px;font-weight:500;border-radius:6px 6px 0 0}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+nav a.ext{margin-left:auto;color:var(--brick)}
+.badge{background:var(--brick);color:var(--brick-ink);border-radius:10px;padding:0 8px;font-size:13px;line-height:20px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px}
+h2{font-size:24px;line-height:1.15;margin:0 0 4px}
+h3{font-size:18px;margin:0 0 6px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+.civic{border-left:4px solid var(--brick);padding:4px 0 4px 14px;margin:16px 0}
+.civic .src{font-size:13px;color:var(--muted)}
+.day{margin-top:22px}
+.day>h3{font-size:14px;text-transform:none;color:var(--muted);font-weight:500;border-bottom:1px solid var(--line);padding-bottom:6px}
+.post{padding:12px 0;border-bottom:1px solid var(--line)}
+.post:last-child{border-bottom:0}
+.post .meta{font-size:13px;color:var(--muted)}
+.post .cat{font-weight:700;color:var(--brick)}
+.post p{margin:4px 0 0;white-space:pre-wrap}
+.proj{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline;flex-wrap:wrap}
+.proj:last-child{border-bottom:0}
+.left{font-size:13px;font-weight:700;white-space:nowrap}
+.left.closing{color:var(--brick)}
+label{display:block;font-size:14px;font-weight:500;margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;min-height:44px}
+textarea{min-height:110px;resize:vertical}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:6px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button.danger{background:var(--brick);border-color:var(--brick);color:var(--brick-ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.msg{font-size:14px;margin-top:10px;min-height:1.4em}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--brick)}
+.queue .item{border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px;background:var(--bg)}
+.queue select{width:auto;min-width:200px}
+.tabs-proj{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tabs-proj button{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.tabs-proj button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.topics{display:grid;gap:6px;margin:10px 0 16px}
+.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:12px;background:var(--brick);border-radius:3px}
+.rule{background:var(--ink);color:var(--bg);border-radius:8px;padding:12px 14px;font-size:14px;margin:12px 0}
+.note{padding:14px 0;border-bottom:1px solid var(--line)}
+.note dt{font-weight:700;margin-top:8px}.note dd{margin:2px 0 0;white-space:pre-wrap}
+.empty{color:var(--muted);font-style:italic}
+section[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){.post,.item{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Sample Town civic stack</h1>
+  <p>A neighbor digest, a moderation queue, project comment pages and staff notes on what they heard, all connected to the permit clock. The town, people and posts here are sample data.</p>
+</header>
+<nav aria-label="Sections">
+  <a href="#digest" data-v="digest">Today's digest</a>
+  <a href="#moderate" data-v="moderate">Moderation <span class="badge" id="qcount" hidden>0</span></a>
+  <a href="#projects" data-v="projects">Projects</a>
+  <a href="#heard" data-v="heard">What we heard</a>
+  <a class="ext" href="https://claude.ai/artifact/UwWY2JeF4vQs7mS3kJf1dw" target="_blank" rel="noopener">Permit clock</a>
+</nav>
+<p class="msg bad" id="status"></p>
+
+<section id="v-digest">
+  <div class="grid">
+    <div class="panel">
+      <h2 id="digest-title">Today's digest</h2>
+      <p class="hint">One digest a day. No likes, no comment threads, no ranking. Every post is read by a moderator first.</p>
+      <div id="civic"></div>
+      <h3>Projects open for comment</h3>
+      <div id="open-proj"></div>
+      <div id="days"></div>
+    </div>
+    <div class="panel">
+      <h2>Post to the digest</h2>
+      <p class="hint">Real name and neighborhood. In the real service, residency is checked once with a code mailed to your address.</p>
+      <form id="post-form">
+        <label for="p-name">Your name</label><input id="p-name" required maxlength="60" autocomplete="name">
+        <label for="p-area">Neighborhood</label><select id="p-area" required></select>
+        <label for="p-cat">Kind of post</label><select id="p-cat" required></select>
+        <label for="p-body">Your post</label><textarea id="p-body" required maxlength="1200"></textarea>
+        <div class="row"><button type="submit">Send to moderator</button></div>
+        <p class="msg" id="post-msg" role="status"></p>
+      </form>
+      <div class="row"><button class="ghost" id="copy-digest" type="button">Copy today's digest as text</button></div>
+      <p class="msg" id="copy-msg" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<section id="v-moderate" hidden>
+  <div class="grid">
+    <div class="panel queue">
+      <h2>Waiting for review</h2>
+      <p class="hint">Approve, or reject with a reason the poster will see. Rules: talk about projects and ideas, not people; no private addresses or photos of people.</p>
+      <div id="queue"></div>
+    </div>
+    <div class="panel">
+      <h2>Recent decisions</h2>
+      <p class="hint">Every decision and its reason is logged.</p>
+      <div id="decided"></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-projects" hidden>
+  <div class="panel">
+    <h2>Projects open for comment</h2>
+    <p class="hint">Each project has one 21-day comment window. Pick a project to read it and comment.</p>
+    <div class="tabs-proj" id="proj-tabs"></div>
+    <div class="grid">
+      <div id="proj-detail"></div>
+      <div>
+        <h3>Comment on this project</h3>
+        <form id="c-form">
+          <label for="c-topic">Topic</label><select id="c-topic" required></select>
+          <label for="c-body">Your comment</label><textarea id="c-body" required maxlength="1500"></textarea>
+          <label for="c-name">Your name</label><input id="c-name" required maxlength="60" autocomplete="name">
+          <label for="c-area">Neighborhood</label><select id="c-area" required></select>
+          <div class="row"><button type="submit">Submit comment</button></div>
+          <p class="msg" id="c-msg" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="v-heard" hidden>
+  <div class="grid">
+    <div class="panel">
+      <h2>What we heard, and what changed</h2>
+      <p class="hint">Staff publish one note per project before a decision. It says plainly when a comment changed nothing, and why.</p>
+      <div id="notes"></div>
+    </div>
+    <div class="panel">
+      <h2>Publish a note</h2>
+      <p class="hint">For town staff. Topic counts from the comments are filled in for you.</p>
+      <form id="n-form">
+        <label for="n-proj">Project</label><select id="n-proj" required></select>
+        <p class="hint" id="n-counts"></p>
+        <label for="n-heard">What we heard</label><textarea id="n-heard" required></textarea>
+        <label for="n-changed">What changed because of it</label><textarea id="n-changed" required></textarea>
+        <label for="n-not">What did not change, and why</label><textarea id="n-not" required></textarea>
+        <label for="n-author">Staff name and role</label><input id="n-author" required maxlength="80">
+        <div class="row"><button type="submit">Publish note</button></div>
+        <p class="msg" id="n-msg" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+{
+const AREAS = ['North End', 'Riverside', 'Downtown', 'East Hill', 'South Side'];
+const CATS = ['Lost and found', 'Borrow and lend', 'Help wanted', 'Offered', 'Events', 'Civic'];
+const TOPICS = ['Traffic and parking', 'Drainage', 'Design and height', 'Construction hours', 'Trees and open space', 'Other'];
+const REASONS = ['Attacks a person', 'Shares a private address or photo', 'Not local', 'Commercial spam', 'Duplicate'];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const dayDiff = (a, b) => Math.round((Date.parse(a + 'T12:00:00Z') - Date.parse(b + 'T12:00:00Z')) / 864e5);
+const nice = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const opts = (sel, list, first) => { sel.innerHTML = (first ? `<option value="">${esc(first)}</option>` : '') + list.map((x) => `<option>${esc(x)}</option>`).join(''); };
+const msg = (el, text, ok) => { el.textContent = text; el.className = 'msg ' + (ok ? 'ok' : 'bad'); };
+
+opts($('p-area'), AREAS, 'Choose one'); opts($('c-area'), AREAS, 'Choose one');
+opts($('p-cat'), CATS, 'Choose one'); opts($('c-topic'), TOPICS, 'Choose one');
+
+const S = { posts: [], projects: [], comments: [], notes: [], civic: [], sel: null };
+let db = null;
+
+const views = ['digest', 'moderate', 'projects', 'heard'];
+const show = () => {
+  const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'digest';
+  for (const x of views) $('v-' + x).hidden = x !== v;
+  for (const a of document.querySelectorAll('nav a[data-v]')) { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+};
+addEventListener('hashchange', show); show();
+
+const windowLeft = (p) => dayDiff(p.window_closes, today());
+const openProjects = () => S.projects.filter((p) => windowLeft(p) >= 0 && dayDiff(p.window_opens, today()) <= 0).sort((a, b) => windowLeft(a) - windowLeft(b));
+
+function renderDigest() {
+  $('digest-title').textContent = 'Digest for ' + nice(today());
+  const civ = [...S.civic].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 2);
+  $('civic').innerHTML = civ.length ? civ.map((c) => `<div class="civic"><h3>${esc(c.headline)}</h3><div>${esc(c.body)}</div><div class="src">${esc(c.source)}, ${esc(c.date)}</div></div>`).join('') : '<p class="empty">No town news today.</p>';
+  const op = openProjects();
+  $('open-proj').innerHTML = op.length ? op.map((p) => { const l = windowLeft(p); return `<div class="proj"><span><a href="#projects" data-proj="${esc(p.id)}">${esc(p.title)}</a> · ${esc(p.area)}</span><span class="left ${l <= 5 ? 'closing' : ''}">${l === 0 ? 'Closes today' : l + ' days left'}</span></div>`; }).join('') : '<p class="empty">No projects are open for comment.</p>';
+  const ok = S.posts.filter((p) => p.status === 'approved').sort((a, b) => (b.decidedAt || '').localeCompare(a.decidedAt || ''));
+  const byDay = d3group(ok, (p) => p.day || (p.createdAt || '').slice(0, 10));
+  $('days').innerHTML = byDay.length ? byDay.map(([d, ps]) => `<div class="day"><h3>${d === today() ? 'Today' : esc(nice(d))}</h3>${ps.map((p) => `<div class="post"><div class="meta"><span class="cat">${esc(p.category)}</span> · ${esc(p.name)}, ${esc(p.area)}</div><p>${esc(p.body)}</p></div>`).join('')}</div>`).join('') : '<p class="empty">No posts yet. Send the first one.</p>';
+}
+function d3group(list, key) { const m = new Map(); for (const x of list) { const k = key(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return [...m].sort((a, b) => b[0].localeCompare(a[0])); }
+
+function renderQueue() {
+  const pend = S.posts.filter((p) => p.status === 'pending').sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
+  $('qcount').hidden = !pend.length; $('qcount').textContent = pend.length;
+  $('queue').innerHTML = pend.length ? pend.map((p) => `<div class="item"><div class="meta"><b>${esc(p.category)}</b> · ${esc(p.name)}, ${esc(p.area)} · sent ${esc((p.createdAt || '').slice(11, 16))}</div><p>${esc(p.body)}</p><div class="row"><button data-ok="${esc(p.id)}">Approve</button><select aria-label="Reason" data-reason="${esc(p.id)}"><option value="">Reject because…</option>${REASONS.map((r) => `<option>${esc(r)}</option>`).join('')}</select><button class="danger" data-no="${esc(p.id)}">Reject</button></div></div>`).join('') : '<p class="empty">Nothing waiting. The queue is clear.</p>';
+  const done = S.posts.filter((p) => p.status !== 'pending').sort((a, b) => (b.decidedAt || '').localeCompare(a.decidedAt || '')).slice(0, 12);
+  $('decided').innerHTML = done.length ? done.map((p) => `<div class="post"><div class="meta"><b>${p.status === 'approved' ? 'Approved' : 'Rejected: ' + esc(p.reason)}</b> · ${esc(p.name)}</div><p>${esc((p.body || '').slice(0, 120))}${(p.body || '').length > 120 ? '…' : ''}</p></div>`).join('') : '<p class="empty">No decisions yet.</p>';
+}
+
+function renderProjects() {
+  const ps = [...S.projects].sort((a, b) => a.window_closes.localeCompare(b.window_closes));
+  if (!S.sel && ps.length) S.sel = ps[0].id;
+  $('proj-tabs').innerHTML = ps.map((p) => `<button type="button" data-pick="${esc(p.id)}" aria-pressed="${p.id === S.sel}">${esc(p.permit_id)} · ${esc(p.area)}</button>`).join('');
+  const p = ps.find((x) => x.id === S.sel);
+  if (!p) { $('proj-detail').innerHTML = '<p class="empty">No projects yet.</p>'; return; }
+  const cs = S.comments.filter((c) => c.project === p.id);
+  const counts = TOPICS.map((t) => [t, cs.filter((c) => c.topic === t).length]);
+  const max = Math.max(1, ...counts.map((c) => c[1]));
+  const l = windowLeft(p);
+  $('proj-detail').innerHTML = `<h3>${esc(p.title)}</h3><p class="hint">${esc(p.permit_id)} · ${esc(p.type)}, ${esc(p.units)} homes · ${esc(p.area)} · ${esc(p.path)} · comment window ${esc(p.window_opens)} to ${esc(p.window_closes)} (${l < 0 ? 'closed' : l === 0 ? 'closes today' : l + ' days left'})</p><p>${esc(p.summary)}</p><div class="rule">Comments shape design and conditions. A project that meets the code is not approved or denied by how many comments it gets.</div><h3>${cs.length} comment${cs.length === 1 ? '' : 's'} by topic</h3><div class="topics">${counts.map(([t, n]) => `<div class="bar"><span>${esc(t)}</span><span><i style="width:${(100 * n) / max}%"></i></span><span>${n}</span></div>`).join('')}</div>${cs.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')).map((c) => `<div class="post"><div class="meta"><span class="cat">${esc(c.topic)}</span> · ${esc(c.name)}, ${esc(c.area)}</div><p>${esc(c.body)}</p></div>`).join('')}`;
+  $('c-form').querySelector('button').disabled = l < 0;
+}
+
+function renderNotes() {
+  const sel = $('n-proj'); const keep = sel.value;
+  sel.innerHTML = '<option value="">Choose a project</option>' + S.projects.map((p) => `<option value="${esc(p.id)}">${esc(p.permit_id)}: ${esc(p.title)}</option>`).join('');
+  sel.value = keep;
+  countsFor();
+  const ns = [...S.notes].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  $('notes').innerHTML = ns.length ? ns.map((n) => { const p = S.projects.find((x) => x.id === n.project); return `<div class="note"><h3>${esc(p ? p.permit_id + ': ' + p.title : n.project)}</h3><div class="hint">${esc(n.author)} · ${esc((n.createdAt || '').slice(0, 10))}</div><dl><dt>What we heard</dt><dd>${esc(n.heard)}</dd><dt>What changed</dt><dd>${esc(n.changed)}</dd><dt>What did not change, and why</dt><dd>${esc(n.unchanged)}</dd></dl></div>`; }).join('') : '<p class="empty">No notes published yet.</p>';
+}
+function countsFor() {
+  const id = $('n-proj').value; const cs = S.comments.filter((c) => c.project === id);
+  $('n-counts').textContent = id ? `${cs.length} comments: ` + TOPICS.map((t) => [t, cs.filter((c) => c.topic === t).length]).filter((x) => x[1]).map((x) => `${x[0]} ${x[1]}`).join(', ') : '';
+}
+$('n-proj').addEventListener('change', countsFor);
+
+const renderAll = () => { renderDigest(); renderQueue(); renderProjects(); renderNotes(); };
+renderAll();
+
+document.addEventListener('click', async (e) => {
+  const t = e.target.closest('[data-ok],[data-no],[data-pick],[data-proj]'); if (!t) return;
+  if (t.dataset.pick) { S.sel = t.dataset.pick; renderProjects(); return; }
+  if (t.dataset.proj) { S.sel = t.dataset.proj; renderProjects(); return; }
+  if (!db) return;
+  const id = t.dataset.ok || t.dataset.no;
+  if (t.dataset.no) {
+    const r = document.querySelector(`select[data-reason="${CSS.escape(id)}"]`);
+    if (!r || !r.value) { r && r.focus(); return; }
+    t.disabled = true; try { await db.doc('posts/' + id).update({ status: 'rejected', reason: r.value, decidedAt: new Date().toISOString() }); } catch { t.disabled = false; msg($('status'), 'Could not save that decision. You may need edit access.'); }
+  } else {
+    t.disabled = true; try { await db.doc('posts/' + id).update({ status: 'approved', decidedAt: new Date().toISOString(), day: today() }); } catch { t.disabled = false; msg($('status'), 'Could not save that decision. You may need edit access.'); }
+  }
+});
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+$('post-form').addEventListener('submit', async (e) => {
+  e.preventDefault(); if (!db) return msg($('post-msg'), 'Sign in to post.');
+  const f = { name: $('p-name').value.trim(), area: $('p-area').value, category: $('p-cat').value, body: $('p-body').value.trim() };
+  if (!f.name || !f.area || !f.category || !f.body) return msg($('post-msg'), 'Fill in every field.');
+  try { await db.doc('posts/' + uid()).set({ ...f, status: 'pending', createdAt: new Date().toISOString() }); $('p-body').value = ''; msg($('post-msg'), 'Sent. A moderator will read it before the next digest.', true); }
+  catch { msg($('post-msg'), 'Could not send. You may need contributor access to this page.'); }
+});
+$('c-form').addEventListener('submit', async (e) => {
+  e.preventDefault(); if (!db || !S.sel) return;
+  const f = { topic: $('c-topic').value, body: $('c-body').value.trim(), name: $('c-name').value.trim(), area: $('c-area').value };
+  if (!f.topic || !f.body || !f.name || !f.area) return msg($('c-msg'), 'Fill in every field.');
+  try { await db.doc('comments/' + uid()).set({ ...f, project: S.sel, createdAt: new Date().toISOString() }); $('c-body').value = ''; msg($('c-msg'), 'Comment recorded. Staff will answer it in their what-we-heard note.', true); }
+  catch { msg($('c-msg'), 'Could not save. You may need contributor access to this page.'); }
+});
+$('n-form').addEventListener('submit', async (e) => {
+  e.preventDefault(); if (!db) return;
+  const f = { project: $('n-proj').value, heard: $('n-heard').value.trim(), changed: $('n-changed').value.trim(), unchanged: $('n-not').value.trim(), author: $('n-author').value.trim() };
+  if (Object.values(f).some((v) => !v)) return msg($('n-msg'), 'Fill in every field.');
+  try { await db.doc('notes/' + uid()).set({ ...f, createdAt: new Date().toISOString() }); ['n-heard', 'n-changed', 'n-not'].forEach((x) => ($(x).value = '')); msg($('n-msg'), 'Published.', true); }
+  catch { msg($('n-msg'), 'Only editors can publish notes.'); }
+});
+$('copy-digest').addEventListener('click', async () => {
+  const ok = S.posts.filter((p) => p.status === 'approved' && p.day === today());
+  const lines = [`Sample Town digest, ${nice(today())}`, '', ...S.civic.slice(0, 2).map((c) => `${c.headline}: ${c.body}`), '', 'Open for comment:', ...openProjects().map((p) => `- ${p.title} (${windowLeft(p)} days left)`), '', ...ok.map((p) => `[${p.category}] ${p.name}, ${p.area}: ${p.body}`)];
+  try { await navigator.clipboard.writeText(lines.join('\n')); msg($('copy-msg'), 'Copied. Paste it into an email or a printed sheet.', true); } catch { msg($('copy-msg'), 'Copy was blocked by the browser.'); }
+});
+
+const timer = setTimeout(() => msg($('status'), 'Still loading the town data. Check that you are signed in.'), 10000);
+claude.use('db').then((d) => {
+  db = d;
+  if (!db) { clearTimeout(timer); msg($('status'), 'Sign in to claude.ai to see and add posts.'); return; }
+  for (const name of ['posts', 'projects', 'comments', 'notes', 'civic']) {
+    db.collection(name).onSnapshot((snap) => {
+      clearTimeout(timer); $('status').textContent = '';
+      S[name] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderAll();
+    }, () => { clearTimeout(timer); msg($('status'), 'Could not load ' + name + '.'); });
+  }
+});
+}
+</script>
+</body>
+</html>

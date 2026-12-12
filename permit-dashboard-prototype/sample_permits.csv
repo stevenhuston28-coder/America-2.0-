@@ -1,0 +1,91 @@
+permit_id,housing_type,units,area,review_path,submitted,complete,decided,outcome,stage,reviewer,next_step
+P-26-090,Multifamily,48,Downtown,Discretionary,2026-01-28,2026-02-09,2026-06-01,Approved,Decided,Planner 1,None
+P-26-037,ADU,1,South Side,Pre-approved plan,2026-01-31,2026-02-23,2026-03-13,Approved,Decided,Planner 2,None
+P-26-026,ADU,1,Riverside,Pre-approved plan,2026-02-08,2026-02-27,2026-03-25,Approved,Decided,Planner 1,None
+P-26-038,Multifamily,12,South Side,Discretionary,2026-02-13,2026-02-22,2026-06-19,Approved,Decided,Planner 2,None
+P-26-067,Duplex,2,Downtown,By-right,2026-02-26,2026-03-06,2026-04-25,Approved,Decided,Building official,None
+P-26-065,Single-family,1,North End,By-right,2026-03-04,2026-03-11,2026-04-11,Approved,Decided,Planner 3,None
+P-26-006,Duplex,2,East Hill,By-right,2026-03-09,2026-03-13,2026-05-08,Approved,Decided,Building official,None
+P-26-025,ADU,1,Downtown,Pre-approved plan,2026-03-31,2026-04-13,2026-05-21,Approved,Decided,Building official,None
+P-26-021,Single-family,1,North End,By-right,2026-04-04,2026-04-26,2026-06-01,Approved,Decided,Planner 1,None
+P-26-048,Single-family,1,Riverside,By-right,2026-04-09,2026-04-16,2026-07-01,Denied,Decided,Planner 3,None
+P-26-019,Single-family,1,East Hill,By-right,2026-04-11,2026-04-30,2026-06-05,Approved,Decided,Building official,None
+P-26-074,Fourplex,4,South Side,By-right,2026-04-17,2026-05-06,2026-08-08,Approved,Decided,Planner 1,None
+P-26-001,Single-family,1,North End,By-right,2026-04-22,2026-05-15,2026-06-20,Approved,Decided,Planner 1,None
+P-26-017,ADU,1,North End,Pre-approved plan,2026-04-22,2026-05-16,2026-06-07,Approved,Decided,Building official,None
+P-26-035,Multifamily,48,Riverside,Discretionary,2026-04-26,2026-05-03,2026-07-25,Approved,Decided,Building official,None
+P-26-015,Multifamily,8,Downtown,Discretionary,2026-04-29,2026-05-14,2026-10-11,Approved,Decided,Planner 2,None
+P-26-032,ADU,1,South Side,Pre-approved plan,2026-05-11,2026-05-20,2026-06-19,Approved,Decided,Planner 1,None
+P-26-070,Single-family,1,North End,By-right,2026-05-12,2026-05-31,2026-06-30,Approved,Decided,Planner 3,None
+P-26-064,Single-family,1,Riverside,By-right,2026-05-18,2026-05-28,2026-08-09,Approved,Decided,Planner 2,None
+P-26-028,Single-family,1,Downtown,By-right,2026-05-21,2026-06-10,2026-09-12,Approved,Decided,Planner 2,None
+P-26-087,Duplex,2,North End,By-right,2026-05-24,2026-06-11,2026-08-30,Approved,Decided,Planner 2,None
+P-26-023,ADU,1,Downtown,Pre-approved plan,2026-05-31,2026-06-14,2026-07-18,Approved,Decided,Building official,None
+P-26-081,ADU,1,Downtown,Pre-approved plan,2026-06-01,2026-06-14,2026-07-09,Approved,Decided,Planner 2,None
+P-26-086,Fourplex,4,South Side,By-right,2026-06-03,2026-06-10,2026-07-12,Denied,Decided,Planner 3,None
+P-26-054,Multifamily,12,East Hill,Discretionary,2026-06-06,2026-06-10,2026-10-16,Approved,Decided,Planner 3,None
+P-26-082,ADU,1,Riverside,Pre-approved plan,2026-06-06,2026-06-18,2026-06-30,Approved,Decided,Building official,None
+P-26-018,ADU,1,South Side,Pre-approved plan,2026-06-10,2026-06-14,2026-07-03,Approved,Decided,Planner 3,None
+P-26-008,ADU,1,Downtown,Pre-approved plan,2026-06-16,2026-06-25,2026-07-25,Approved,Decided,Building official,None
+P-26-060,Multifamily,48,Downtown,Discretionary,2026-06-18,2026-07-02,2026-09-14,Approved,Decided,Building official,None
+P-26-047,Single-family,1,East Hill,By-right,2026-06-21,2026-07-03,2026-08-14,Approved,Decided,Planner 1,None
+P-26-068,Single-family,1,Riverside,By-right,2026-06-25,2026-07-05,2026-08-23,Withdrawn,Decided,Planner 1,None
+P-26-052,ADU,1,South Side,Pre-approved plan,2026-06-26,2026-07-07,2026-07-23,Approved,Decided,Planner 1,None
+P-26-089,ADU,1,Downtown,Pre-approved plan,2026-06-26,2026-07-03,2026-07-30,Approved,Decided,Building official,None
+P-26-031,Duplex,2,Downtown,By-right,2026-06-30,2026-07-14,2026-09-03,Approved,Decided,Planner 1,None
+P-26-061,ADU,1,North End,Pre-approved plan,2026-07-01,2026-07-03,2026-07-19,Approved,Decided,Planner 1,None
+P-26-069,Single-family,1,East Hill,By-right,2026-07-04,2026-07-06,2026-08-25,Approved,Decided,Planner 1,None
+P-26-076,ADU,1,East Hill,Pre-approved plan,2026-07-05,2026-07-08,2026-07-26,Approved,Decided,Planner 1,None
+P-26-080,Single-family,1,North End,By-right,2026-07-12,2026-07-21,2026-09-05,Approved,Decided,Planner 2,None
+P-26-003,ADU,1,Riverside,Pre-approved plan,2026-07-24,2026-08-04,2026-08-16,Approved,Decided,Planner 1,None
+P-26-056,Duplex,2,North End,By-right,2026-07-24,2026-07-27,2026-09-09,Approved,Decided,Planner 1,None
+P-26-050,ADU,1,Downtown,Pre-approved plan,2026-07-26,2026-08-05,2026-08-23,Approved,Decided,Building official,None
+P-26-041,ADU,1,North End,Pre-approved plan,2026-07-28,2026-08-01,2026-08-24,Approved,Decided,Planner 2,None
+P-26-088,Single-family,1,East Hill,By-right,2026-07-31,2026-08-06,2026-09-08,Approved,Decided,Planner 3,None
+P-26-011,Duplex,2,East Hill,By-right,2026-08-02,2026-08-05,2026-09-18,Approved,Decided,Planner 1,None
+P-26-083,Single-family,1,South Side,By-right,2026-08-04,2026-08-13,2026-09-13,Approved,Decided,Planner 2,None
+P-26-084,ADU,1,North End,Pre-approved plan,2026-08-06,2026-08-12,2026-09-01,Withdrawn,Decided,Building official,None
+P-26-020,Single-family,1,Riverside,By-right,2026-08-09,2026-08-17,2026-09-11,Withdrawn,Decided,Planner 1,None
+P-26-073,Duplex,2,North End,By-right,2026-08-12,2026-08-18,2026-09-20,Approved,Decided,Building official,None
+P-26-078,Fourplex,4,South Side,By-right,2026-08-14,2026-08-24,2026-09-21,Approved,Decided,Planner 1,None
+P-26-002,ADU,1,East Hill,Pre-approved plan,2026-08-15,2026-08-17,2026-08-28,Approved,Decided,Building official,None
+P-26-009,Multifamily,8,Downtown,Discretionary,2026-08-17,2026-08-21,,,Waiting on applicant,Planner 2,Applicant to submit revisions
+P-26-045,Single-family,1,East Hill,By-right,2026-08-17,2026-08-30,2026-10-14,Approved,Decided,Building official,None
+P-26-055,Duplex,2,North End,By-right,2026-08-17,2026-08-26,2026-10-14,Approved,Decided,Planner 3,None
+P-26-040,Fourplex,4,South Side,By-right,2026-08-18,2026-08-28,2026-09-29,Approved,Decided,Planner 2,None
+P-26-046,Single-family,1,East Hill,By-right,2026-08-20,2026-08-26,2026-10-03,Approved,Decided,Planner 2,None
+P-26-039,Single-family,1,Downtown,By-right,2026-08-25,2026-08-29,2026-09-23,Approved,Decided,Building official,None
+P-26-043,ADU,1,Downtown,Pre-approved plan,2026-08-29,2026-09-03,2026-09-17,Approved,Decided,Planner 1,None
+P-26-044,Single-family,1,East Hill,By-right,2026-08-30,2026-09-13,2026-10-09,Approved,Decided,Planner 3,None
+P-26-005,Duplex,2,North End,By-right,2026-09-01,2026-09-11,2026-10-18,Approved,Decided,Planner 2,None
+P-26-071,ADU,1,Downtown,Pre-approved plan,2026-09-05,2026-09-13,2026-09-23,Approved,Decided,Planner 3,None
+P-26-027,Single-family,1,South Side,By-right,2026-09-19,2026-09-22,2026-11-05,Denied,Decided,Planner 3,None
+P-26-012,Duplex,2,Downtown,By-right,2026-09-20,2026-10-02,2026-12-01,Denied,Decided,Building official,None
+P-26-063,Duplex,2,South Side,By-right,2026-09-20,2026-10-02,2026-12-06,Withdrawn,Decided,Building official,None
+P-26-066,ADU,1,South Side,Pre-approved plan,2026-09-24,2026-10-02,2026-10-31,Approved,Decided,Planner 3,None
+P-26-077,Duplex,2,North End,By-right,2026-09-27,2026-10-06,2026-11-19,Approved,Decided,Building official,None
+P-26-016,Multifamily,16,East Hill,Discretionary,2026-10-03,2026-10-10,,,Building review,Planner 2,Plan check sign-off
+P-26-051,Single-family,1,South Side,By-right,2026-10-07,2026-10-09,2026-11-29,Approved,Decided,Building official,None
+P-26-042,Single-family,1,Downtown,By-right,2026-10-08,2026-10-18,2026-11-12,Approved,Decided,Building official,None
+P-26-030,Single-family,1,East Hill,By-right,2026-10-09,2026-10-11,2026-11-25,Approved,Decided,Planner 3,None
+P-26-049,Multifamily,12,East Hill,Discretionary,2026-10-13,2026-10-16,,,Building review,Planner 2,Plan check sign-off
+P-26-029,Fourplex,4,East Hill,By-right,2026-10-15,2026-10-20,2026-12-01,Approved,Decided,Planner 2,None
+P-26-014,ADU,1,Riverside,Pre-approved plan,2026-10-17,2026-10-21,2026-11-16,Approved,Decided,Building official,None
+P-26-034,ADU,1,East Hill,Pre-approved plan,2026-10-22,2026-10-29,2026-11-09,Approved,Decided,Building official,None
+P-26-033,Duplex,2,East Hill,By-right,2026-10-24,2026-10-27,2026-11-27,Approved,Decided,Planner 2,None
+P-26-079,Single-family,1,Riverside,By-right,2026-10-27,2026-11-02,,,Waiting on applicant,Planner 2,Applicant to submit revisions
+P-26-036,ADU,1,Downtown,Pre-approved plan,2026-10-30,2026-11-08,2026-12-03,Approved,Decided,Planner 2,None
+P-26-057,ADU,1,North End,Pre-approved plan,2026-11-06,2026-11-09,2026-11-25,Approved,Decided,Building official,None
+P-26-075,Duplex,2,North End,By-right,2026-11-13,2026-11-25,,,Zoning review,Planner 1,Zoning comments to applicant
+P-26-085,Single-family,1,South Side,By-right,2026-11-18,2026-11-23,,,Building review,Planner 1,Plan check sign-off
+P-26-007,Single-family,1,Riverside,By-right,2026-11-20,2026-11-27,,,Building review,Planner 2,Plan check sign-off
+P-26-058,Multifamily,24,Riverside,Discretionary,2026-11-21,2026-11-27,,,Hearing scheduled,Planner 1,Planning commission hearing
+P-26-013,Single-family,1,South Side,By-right,2026-11-23,2026-11-30,,,Waiting on applicant,Planner 1,Applicant to submit revisions
+P-26-059,Duplex,2,North End,By-right,2026-11-23,2026-11-27,,,Building review,Planner 2,Plan check sign-off
+P-26-022,Duplex,2,North End,By-right,2026-11-25,2026-12-06,,,Waiting on applicant,Planner 2,Applicant to submit revisions
+P-26-072,ADU,1,South Side,Pre-approved plan,2026-11-27,2026-12-11,,,Comment window,Building official,21-day comment window closes
+P-26-010,Single-family,1,Downtown,By-right,2026-11-28,2026-12-01,,,Waiting on applicant,Planner 3,Applicant to submit revisions
+P-26-053,Multifamily,12,Downtown,Discretionary,2026-11-30,2026-12-03,,,Zoning review,Planner 3,Zoning comments to applicant
+P-26-004,Single-family,1,Downtown,By-right,2026-12-01,2026-12-03,,,Building review,Building official,Plan check sign-off
+P-26-062,Single-family,1,Riverside,By-right,2026-12-01,2026-12-11,,,Zoning review,Building official,Zoning comments to applicant
+P-26-024,Fourplex,4,East Hill,By-right,2026-12-04,,,,Completeness check,Planner 3,Staff completeness review
