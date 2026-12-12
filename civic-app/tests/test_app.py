@@ -372,3 +372,37 @@ def test_reply_nudge_keeps_draft(app, client):
     login(client, "res@x.org")
     r = client.post(f"/forum/{pid}/reply", data={"body": "you people never listen"})
     assert b"take a second look" in r.data and b"you people never listen" in r.data
+
+
+def test_delete_account_erases_personal_details(app, client):
+    login(client, "res@x.org")
+    client.post("/forum/new", data={"title": "Hi", "body": "Hello all"})
+    client.post("/account/delete", data={"password": "wrong"})
+    with app.app_context():
+        assert query("SELECT status FROM users WHERE email='res@x.org'", one=True)
+    client.post("/account/delete", data={"password": "password123", "remove_content": "1"})
+    with app.app_context():
+        u = query("SELECT * FROM users WHERE full_name='Former member'", one=True)
+        assert u["status"] == "deleted" and u["street_address"] == "" and "res@x.org" not in u["email"]
+        assert query("SELECT COUNT(*) n FROM posts", one=True)["n"] == 0  # pending posts removed
+    assert login(client, "res@x.org").status_code == 200  # can't sign in again
+    assert client.get("/account").status_code == 302
+
+
+def test_admin_password_reset_and_change(app, client):
+    from civic.auth import create_user
+    import re
+    with app.app_context():
+        create_user("boss@x.org", "password123", "Ada Admin", "1 A St", role="admin", status="verified")
+        uid = query("SELECT id FROM users WHERE email='res@x.org'", one=True)["id"]
+    login(client, "boss@x.org")
+    r = client.post("/moderate/people", data={"user_id": uid, "reset_password": "1"},
+                    follow_redirects=True)
+    temp = re.search(rb"Temporary password: ([0-9a-f-]+)", r.data).group(1).decode()
+    client.post("/signout")
+    r = client.post("/signin", data={"email": "res@x.org", "password": temp})
+    assert r.status_code == 302
+    client.post("/account/password", data={"current": temp, "new": "brand-new-password"})
+    client.post("/signout")
+    assert client.post("/signin", data={"email": "res@x.org",
+                                         "password": "brand-new-password"}).status_code == 302

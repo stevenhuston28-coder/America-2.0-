@@ -95,6 +95,16 @@ def decide_comment(comment_id):
 @bp.route("/people", methods=["GET", "POST"])
 @role_required("admin")
 def people():
+    if request.method == "POST" and request.form.get("reset_password"):
+        import secrets
+        from werkzeug.security import generate_password_hash
+        temp = "-".join(secrets.token_hex(3) for _ in range(3))
+        uid = int(request.form.get("user_id", 0))
+        execute("UPDATE users SET password_hash = ? WHERE id = ? AND status != 'deleted'",
+                (generate_password_hash(temp), uid))
+        flash(f"Temporary password: {temp}  Give it to them privately and ask them to change it"
+              " under their account page. It won't be shown again.")
+        return redirect(url_for("moderation.people"))
     if request.method == "POST":
         role = request.form.get("role")
         uid = int(request.form.get("user_id", 0))
@@ -106,7 +116,7 @@ def people():
             execute("UPDATE users SET role = ? WHERE id = ?", (role, uid))
             flash("Role updated.")
         return redirect(url_for("moderation.people"))
-    users = query("SELECT * FROM users ORDER BY status, full_name")
+    users = query("SELECT * FROM users WHERE status != 'deleted' ORDER BY status, full_name")
     return render_template("admin/people.html", users=users, roles=list(ROLE_RANK))
 
 

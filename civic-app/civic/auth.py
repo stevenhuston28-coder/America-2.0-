@@ -8,6 +8,7 @@ Roles, from least to most access:
 """
 import functools
 import re
+import secrets
 
 from flask import (Blueprint, abort, flash, g, redirect, render_template,
                    request, session, url_for)
@@ -23,7 +24,7 @@ EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 def load_user():
     uid = session.get("user_id")
-    g.user = query("SELECT * FROM users WHERE id = ?", (uid,), one=True) if uid else None
+    g.user = query("SELECT * FROM users WHERE id = ? AND status != 'deleted'", (uid,), one=True) if uid else None
 
 
 def has_role(user, role):
@@ -157,3 +158,50 @@ def account():
         flash("Saved.")
         return redirect(url_for("auth.account"))
     return render_template("auth/account.html")
+
+
+@bp.route("/account/password", methods=["POST"])
+@login_required
+def change_password():
+    f = request.form
+    if not check_password_hash(g.user["password_hash"], f.get("current", "")):
+        flash("Your current password didn't match.")
+    elif len(f.get("new", "")) < 10:
+        flash("Choose a new password of at least 10 characters.")
+    else:
+        execute("UPDATE users SET password_hash = ? WHERE id = ?",
+                (generate_password_hash(f["new"]), g.user["id"]))
+        flash("Password changed.")
+    return redirect(url_for("auth.account"))
+
+
+def erase_user(user_id, remove_content=False):
+    """Remove someone's personal details. Their account can't be used again."""
+    execute("UPDATE users SET email = ?, password_hash = ?, full_name = 'Former member',"
+            " street_address = '', neighborhood = '', status = 'deleted', role = 'resident',"
+            " wants_digest_email = 0, verification_note = '' WHERE id = ?",
+            (f"deleted-{user_id}@invalid", generate_password_hash(secrets.token_hex(16)), user_id))
+    execute("DELETE FROM posts WHERE user_id = ? AND status != 'approved'", (user_id,))
+    execute("DELETE FROM rsvps WHERE user_id = ?", (user_id,))
+    execute("DELETE FROM group_members WHERE user_id = ?", (user_id,))
+    if remove_content:
+        execute("UPDATE posts SET title = CASE WHEN title = '' THEN '' ELSE '[removed]' END,"
+                " body = '[Removed by the author]', source_note = '' WHERE user_id = ?", (user_id,))
+        execute("DELETE FROM project_comments WHERE user_id = ?", (user_id,))
+        execute("UPDATE questions SET body = '[Removed by the author]' WHERE user_id = ?", (user_id,))
+
+
+@bp.route("/account/delete", methods=["POST"])
+@login_required
+def delete_account():
+    if not check_password_hash(g.user["password_hash"], request.form.get("password", "")):
+        flash("Your password didn't match, so nothing was deleted.")
+        return redirect(url_for("auth.account"))
+    if g.user["role"] == "admin" and query(
+            "SELECT COUNT(*) n FROM users WHERE role = 'admin' AND status != 'deleted'", one=True)["n"] < 2:
+        flash("You're the only admin. Make someone else an admin first.")
+        return redirect(url_for("auth.account"))
+    erase_user(g.user["id"], bool(request.form.get("remove_content")))
+    session.clear()
+    flash("Your account and personal details have been deleted. Thank you for being a neighbor here.")
+    return redirect(url_for("home"))

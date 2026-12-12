@@ -87,6 +87,11 @@ def create_app(test_config=None):
         from flask import render_template
         return render_template("about.html")
 
+    @app.route("/privacy")
+    def privacy():
+        from flask import render_template
+        return render_template("privacy.html")
+
     @app.errorhandler(403)
     def forbidden(_e):
         from flask import render_template

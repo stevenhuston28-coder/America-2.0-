@@ -7,7 +7,7 @@ a{color:var(--accent)}
 .top{background:#fff;border-bottom:1px solid var(--line)}
 .top-row{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding:12px 20px}
 .brand{font-weight:700;font-size:20px;text-decoration:none;color:var(--ink)}
-nav a,.who a{margin-right:14px;text-decoration:none}
+nav a,.who a{margin-right:14px;text-decoration:none;white-space:nowrap;display:inline-block}
 .who{margin-left:auto;display:flex;align-items:center;gap:4px}
 main{padding:24px 20px 48px}
 h1{font-size:30px;line-height:1.2;margin:8px 0 12px}

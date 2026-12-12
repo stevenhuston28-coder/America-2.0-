@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Privacy{% endblock %}
+{% block body %}
+<h1>Privacy: what we keep and who sees it</h1>
+<div class="prose">
+<h2>What we ask for</h2>
+<p>Your name, email, street address and (if you choose) your neighborhood. That's all. There are no ads, no tracking scripts and no third-party analytics on this site, and we never sell or share your information.</p>
+<h2>Who sees what</h2>
+<ul>
+<li><strong>Everyone, including people who aren't members:</strong> news, housing projects and resident comments on them (with names), Ask the city questions and answers (with names), groups, gatherings and the permit clock.</li>
+<li><strong>Verified residents only:</strong> the neighbors forum, and who belongs to a group or is going to a gathering.</li>
+<li><strong>Moderators only:</strong> your email and street address, so they can confirm you live here. Your street address is never shown to other members.</li>
+</ul>
+<h2>Why real names</h2>
+<p>People tend to speak more carefully, and listen more generously, when they know who they're talking to. Your name is how neighbors recognize you at the store or the school pickup.</p>
+<h2>Leaving</h2>
+<p>You can delete your account at any time from your account page. That removes your name, email and address right away. You can also choose to remove everything you posted. Otherwise your past public posts stay, shown as "Former member," so conversations still make sense.</p>
+<h2>Moderation records</h2>
+<p>We keep a record of moderation decisions so the monthly <a href="{{ url_for('pilot.transparency') }}">moderation report</a> is accurate. The report shows counts only, never names or content.</p>
+</div>
+{% endblock %}
