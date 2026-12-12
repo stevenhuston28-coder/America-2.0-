@@ -130,7 +130,7 @@ def seed(app):
         execute("INSERT INTO questions (user_id, topic, title, body, status, approved_at, answer,"
                 " answered_by, answered_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (ids[who], topic, title, body, "answered" if answer else "open", approved,
-                 answer or "", staff if answer else None, answered, approved))
+                 answer or "", ids["staff@example.org"] if answer else None, answered, approved))
 
     ask("ruth@example.org", "parks", "Will the Horace Mann rink be flooded this winter?",
         "Last year it opened in late January. Families are asking.", 9,

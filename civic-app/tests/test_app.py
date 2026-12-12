@@ -324,3 +324,18 @@ def test_ask_the_city_clock(app, client):
     with app.app_context():
         s = stats()
         assert s["answered"] == 1 and s["within_target_pct"] == 0
+
+
+def test_demo_seed_runs_and_pages_render(tmp_path):
+    from civic import create_app
+    from civic.cli import seed
+    app = create_app({"TESTING": True, "SKIP_CSRF": True,
+                      "DATABASE": str(tmp_path / "demo.db"), "SECRET_KEY": "x"})
+    with app.app_context():
+        seed(app)
+    c = app.test_client()
+    c.post("/signin", data={"email": "admin@example.org", "password": "demo-password-1"})
+    for url in ["/", "/digest/", "/forum/", "/ask/", "/ask/1", "/gatherings/", "/groups/",
+                "/projects/", "/projects/1", "/projects/2", "/news/", "/moderate/",
+                "/moderate/community", "/transparency", "/moderate/invites"]:
+        assert c.get(url).status_code == 200, url
