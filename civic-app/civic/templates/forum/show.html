@@ -8,6 +8,7 @@
   {% if post.status == 'pending' %}<p class="note">Waiting for a moderator.</p>
   {% elif post.status == 'rejected' %}<p class="note">A moderator held this post{% if post.hold_rule %} under the rule "{{ rule_label(post.hold_rule) }}"{% endif %}.{% if post.moderator_note %} Their note: {{ post.moderator_note }}{% endif %} You're welcome to write a new version.</p>{% endif %}
   {{ post.body|paragraphs }}
+  {% if post.source_note %}<p class="source">How they know: {{ post.source_note }}</p>{% endif %}
 </article>
 <h2>Replies</h2>
 {% for r in replies %}

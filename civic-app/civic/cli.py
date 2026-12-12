@@ -120,8 +120,9 @@ def seed(app):
         ("New permits show 42-unit apartment building approved in south Fargo",
          "Permit data shows two 42-unit residential permits issued this fall.", "Permit clock", ""),
     ]:
-        execute("INSERT INTO news (title, summary, source_name, source_url, author_id)"
-                " VALUES (?, ?, ?, ?, ?)", (title, summary, src, url, mod))
+        execute("INSERT INTO news (title, summary, source_name, source_url, author_id, label)"
+                " VALUES (?, ?, ?, ?, ?, ?)", (title, summary, src, url, mod,
+                                               "official" if url else "data"))
 
     today = date.today()
 

@@ -62,8 +62,10 @@ def new():
         elif len(body) > 5000:
             flash("Please keep posts under 5,000 characters.")
         else:
-            execute("INSERT INTO posts (user_id, title, body, kind) VALUES (?, ?, ?, ?)",
-                    (g.user["id"], title, body, _kind()))
+            execute("INSERT INTO posts (user_id, title, body, kind, source_note)"
+                    " VALUES (?, ?, ?, ?, ?)",
+                    (g.user["id"], title, body, _kind(),
+                     request.form.get("source_note", "").strip()[:300]))
             flash("Thanks. A moderator will review your post before it appears.")
             return redirect(url_for("forum.index"))
     return render_template("forum/new.html", form=request.form)

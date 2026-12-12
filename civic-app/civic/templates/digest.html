@@ -4,7 +4,7 @@
 <p class="muted">Everything approved in the last 24 hours, oldest first. When you reach the bottom, you're done for the day.</p>
 
 <h2>Local news</h2>
-{% for n in d.news %}<article class="item"><h3><a href="{{ url_for('news.show', item_id=n.id) }}">{{ n.title }}</a></h3><p>{{ n.summary }}</p><p class="muted">Source: {{ n.source_name or 'Staff' }}</p></article>
+{% for n in d.news %}<article class="item"><p><span class="label l-{{ n.label }}">{{ news_label(n.label) }}</span></p><h3><a href="{{ url_for('news.show', item_id=n.id) }}">{{ n.title }}</a></h3><p>{{ n.summary }}</p><p class="muted">Source: {{ n.source_name or 'Staff' }}</p></article>
 {% else %}<p class="muted">No new local news today.</p>{% endfor %}
 
 <h2>From your neighbors</h2>

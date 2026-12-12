@@ -240,3 +240,29 @@ def test_old_database_gets_new_columns(tmp_path):
     create_app({"TESTING": True, "DATABASE": str(db), "SECRET_KEY": "x"})
     cols = {r[1] for r in sqlite3.connect(db).execute("PRAGMA table_info(posts)")}
     assert {"kind", "hold_rule"} <= cols
+
+
+def test_news_needs_source_and_corrections_are_public(app, client):
+    login(client, "mod@x.org")
+    client.post("/news/new", data={"title": "T", "summary": "S", "label": "report"})
+    with app.app_context():
+        assert query("SELECT COUNT(*) n FROM news", one=True)["n"] == 0
+    client.post("/news/new", data={"title": "Rink opens", "summary": "S", "label": "event"})
+    client.post("/news/new", data={"title": "Budget", "summary": "S", "label": "official",
+                                   "source_name": "City of Fargo"})
+    with app.app_context():
+        nid = query("SELECT id FROM news WHERE title='Budget'", one=True)["id"]
+    client.post(f"/news/{nid}/correct", data={"body": "The vote is Tuesday, not Monday."})
+    assert b"not Monday" in client.get(f"/news/{nid}").data
+    assert b"not Monday" in client.get("/news/corrections").data
+    assert b"Corrected" in client.get("/news/").data
+    r = client.get("/news/?label=event")
+    assert b"Rink opens" in r.data and b"Budget" not in r.data
+
+
+def test_forum_post_keeps_how_you_know(app, client):
+    login(client, "res@x.org")
+    client.post("/forum/new", data={"title": "Ice", "body": "Rink is open",
+                                    "source_note": "I skated there today"})
+    with app.app_context():
+        assert query("SELECT source_note FROM posts", one=True)["source_note"] == "I skated there today"

@@ -1,9 +1,20 @@
 {% extends "base.html" %}{% block title %}{{ item.title }}{% endblock %}
 {% block body %}
 <p><a href="{{ url_for('news.index') }}">← All news</a></p>
-<article class="post"><h1>{{ item.title }}</h1>
+<article class="post">
+<p><span class="label l-{{ item.label }}" title="{{ LABELS[item.label][1] if item.label in LABELS }}">{{ news_label(item.label) }}</span></p>
+<h1>{{ item.title }}</h1>
 <p class="muted">{{ item.published_at|nice_date }}{% if item.author %} · Summarized by {{ item.author }}{% endif %}</p>
+{% for c in corrections %}<div class="correction"><strong>Correction, {{ c.created_at|nice_date }}:</strong> {{ c.body }}</div>{% endfor %}
 {{ item.summary|paragraphs }}
 <p>Source: {% if item.source_url %}<a href="{{ item.source_url }}" rel="noopener nofollow">{{ item.source_name or item.source_url }}</a>{% else %}{{ item.source_name or 'Staff' }}{% endif %}</p>
+<p class="muted small">{{ LABELS[item.label][1] if item.label in LABELS }} Spot a mistake? Tell a moderator in the forum and we'll correct it publicly.</p>
 </article>
+{% if me and me.role in ('moderator','admin') %}
+<form method="post" action="{{ url_for('news.correct', item_id=item.id) }}" class="form">
+  {% include "_csrf.html" %}
+  <label>Publish a correction <textarea name="body" rows="3" placeholder="What was wrong, and what's right."></textarea></label>
+  <p class="hint">Corrections are permanent and public. The original text stays so readers can see what changed.</p>
+  <button class="button secondary">Publish correction</button>
+</form>{% endif %}
 {% endblock %}

@@ -3,6 +3,8 @@
 <h1>Add a news item</h1>
 <form method="post" class="form">
   {% include "_csrf.html" %}
+  <label>What kind of item is this?
+    <select name="label">{% for k, v in LABELS.items() %}<option value="{{ k }}" {% if form.label == k %}selected{% endif %}>{{ v[0] }}: {{ v[1] }}</option>{% endfor %}</select></label>
   <label>Headline <input name="title" value="{{ form.title }}" required maxlength="160"></label>
   <label>Summary <textarea name="summary" rows="6" required>{{ form.summary }}</textarea></label>
   <label>Source name <input name="source_name" value="{{ form.source_name }}" placeholder="e.g. City of Fargo, Fargo Forum, InForum"></label>

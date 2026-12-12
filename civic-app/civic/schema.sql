@@ -120,3 +120,12 @@ CREATE TABLE IF NOT EXISTS invites (
     created_by      INTEGER REFERENCES users(id),
     created_at      TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Public corrections to news items. Never deleted, always shown.
+CREATE TABLE IF NOT EXISTS corrections (
+    id              INTEGER PRIMARY KEY,
+    news_id         INTEGER NOT NULL REFERENCES news(id),
+    body            TEXT NOT NULL,
+    author_id       INTEGER REFERENCES users(id),
+    created_at      TEXT NOT NULL DEFAULT (datetime('now'))
+);

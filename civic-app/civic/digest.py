@@ -74,7 +74,9 @@ def digest_text(user, d):
         lines.extend(items or ["  Nothing new today."])
         lines.append("")
 
-    section("Local news", [f"  - {n['title']}  ({n['source_name'] or 'staff'})" for n in d["news"]])
+    from .news import news_label
+    section("Local news", [f"  - [{news_label(n['label'])}] {n['title']}  ({n['source_name'] or 'staff'})"
+                           for n in d["news"]])
     section("From your neighbors", [
         f"  - {p['full_name']}: {p['title'] or 'Re: ' + (p['parent_title'] or '')}"
         f"  {base}/forum/{p['parent_id'] or p['id']}" for p in d["posts"]])
