@@ -34,6 +34,7 @@
   <p class="muted">{{ c.full_name }}{% if c.neighborhood %}, {{ c.neighborhood }}{% endif %} · {{ STANCES[c.stance] }}</p>
   {{ c.concern|paragraphs }}
   {% if c.suggestion %}<p><strong>Suggestion:</strong> {{ c.suggestion }}</p>{% endif %}
+  {% if c.other_side %}<p class="common-ground"><strong>Seeing the other side:</strong> {{ c.other_side }}</p>{% endif %}
 </article>{% else %}<p class="muted">No comments yet.</p>{% endfor %}
 
 {% if phase == 'open' %}
@@ -48,6 +49,7 @@
       {% for key, label in TOPICS.items() %}<label class="check"><input type="checkbox" name="topics" value="{{ key }}"> {{ label }}</label>{% endfor %}</fieldset>
     <label>What matters most to you about this project? <textarea name="concern" rows="4" required maxlength="3000"></textarea></label>
     <label>What would make it better? (optional) <textarea name="suggestion" rows="3" maxlength="3000"></textarea></label>
+    <label>What might a neighbor who disagrees with you be worried about? (optional) <textarea name="other_side" rows="2" maxlength="1000"></textarea></label>
     <p class="hint">Your name and comment will be public. One comment per resident.</p>
     <button class="button">Submit comment</button>
   </form>

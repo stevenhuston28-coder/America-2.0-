@@ -1,0 +1,6 @@
+{% if notes %}<div class="pause">
+  <p><strong>Before you send, take a second look.</strong> Nobody's in trouble; this is just a pause.</p>
+  <ul>{% for n in notes %}<li>{{ n }}</li>{% endfor %}</ul>
+  <p>Strong disagreement is welcome here. The aim is to be tough on ideas and kind to people. You can edit below, or send it as is. A moderator reads every post either way.</p>
+  <label class="check"><input type="checkbox" name="send_anyway" value="1"> Send it as written</label>
+</div>{% endif %}

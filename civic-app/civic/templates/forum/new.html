@@ -3,6 +3,7 @@
 <h1>Write a post</h1>
 <form method="post" class="form">
   {% include "_csrf.html" %}
+  {% include "_grace.html" %}
   <label>Title <input name="title" value="{{ form.title }}" required maxlength="140"></label>
   <label>Message <textarea name="body" rows="8" required maxlength="5000">{{ form.body }}</textarea></label>
   <label>How do you know? (optional) <input name="source_note" value="{{ form.source_note }}" maxlength="300" placeholder="e.g. I saw it myself, the city's website, a link"></label>

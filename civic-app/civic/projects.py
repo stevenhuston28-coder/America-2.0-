@@ -105,6 +105,7 @@ def comment(project_id):
     topics = [t for t in f.getlist("topics") if t in TOPICS]
     concern = f.get("concern", "").strip()[:3000]
     suggestion = f.get("suggestion", "").strip()[:3000]
+    other_side = f.get("other_side", "").strip()[:1000]
     if stance not in STANCES:
         flash("Please choose where you stand.")
     elif not concern:
@@ -114,8 +115,9 @@ def comment(project_id):
         flash("You've already commented on this project. One comment per resident keeps it fair.")
     else:
         execute("INSERT INTO project_comments (project_id, user_id, stance, topics, concern,"
-                " suggestion) VALUES (?, ?, ?, ?, ?, ?)",
-                (project_id, g.user["id"], stance, ",".join(topics), concern, suggestion))
+                " suggestion, other_side) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (project_id, g.user["id"], stance, ",".join(topics), concern, suggestion,
+                 other_side))
         flash("Thank you. Your comment will be public once a moderator checks it.")
     return redirect(url_for("projects.show", project_id=project_id))
 

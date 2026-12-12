@@ -339,3 +339,36 @@ def test_demo_seed_runs_and_pages_render(tmp_path):
                 "/projects/", "/projects/1", "/projects/2", "/news/", "/moderate/",
                 "/moderate/community", "/transparency", "/moderate/invites"]:
         assert c.get(url).status_code == 200, url
+
+
+def test_grace_nudge_pauses_but_does_not_block(app, client):
+    from civic.grace import check
+    assert check("The council made a bad call on parking.") == []
+    assert check("These idiots on the council") and check("THIS IS VERY VERY BAD")
+    login(client, "res@x.org")
+    r = client.post("/forum/new", data={"title": "Council", "body": "They are idiots"})
+    assert b"take a second look" in r.data and b"They are idiots" in r.data
+    with app.app_context():
+        assert query("SELECT COUNT(*) n FROM posts", one=True)["n"] == 0
+    client.post("/forum/new", data={"title": "Council", "body": "They are idiots",
+                                    "send_anyway": "1"})
+    with app.app_context():
+        assert query("SELECT status FROM posts", one=True)["status"] == "pending"
+
+
+def test_project_comment_other_side(app, client):
+    pid = _project(app, date.today() - timedelta(days=1))
+    login(client, "res@x.org")
+    client.post(f"/projects/{pid}/comment", data={"stance": "support", "concern": "Homes",
+                                                  "other_side": "Parking on my street"})
+    with app.app_context():
+        assert query("SELECT other_side FROM project_comments", one=True)["other_side"] == "Parking on my street"
+
+
+def test_reply_nudge_keeps_draft(app, client):
+    with app.app_context():
+        uid = query("SELECT id FROM users WHERE email='res@x.org'", one=True)["id"]
+        pid = execute("INSERT INTO posts (user_id, title, body, status) VALUES (?, 'T', 'B', 'approved')", (uid,))
+    login(client, "res@x.org")
+    r = client.post(f"/forum/{pid}/reply", data={"body": "you people never listen"})
+    assert b"take a second look" in r.data and b"you people never listen" in r.data

@@ -36,6 +36,7 @@ NEW_COLUMNS = [
     ("posts", "kind", "TEXT NOT NULL DEFAULT 'post'"),  # post | city_answer
     ("posts", "hold_rule", "TEXT NOT NULL DEFAULT ''"),
     ("posts", "source_note", "TEXT NOT NULL DEFAULT ''"),  # how the author knows
+    ("project_comments", "other_side", "TEXT NOT NULL DEFAULT ''"),
     ("news", "label", "TEXT NOT NULL DEFAULT 'report'"),  # see news.LABELS
 ]
 

@@ -5,6 +5,7 @@ Every post and reply waits in the moderation queue until a human approves it.
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from .auth import can_moderate, has_role, verified_required
+from . import grace
 from .db import execute, query
 
 bp = Blueprint("forum", __name__, url_prefix="/forum")
@@ -41,6 +42,10 @@ def index():
 @bp.route("/<int:post_id>")
 @verified_required
 def show(post_id):
+    return show_with(post_id)
+
+
+def show_with(post_id, draft="", notes=None):
     post = query(POST_SQL + " WHERE p.id = ? AND p.parent_id IS NULL", (post_id,), one=True)
     if not post:
         abort(404)
@@ -48,7 +53,8 @@ def show(post_id):
         abort(404)
     replies = query(POST_SQL + " WHERE p.parent_id = ? AND (p.status = 'approved'"
                     " OR p.user_id = ?) ORDER BY p.created_at", (post_id, g.user["id"]))
-    return render_template("forum/show.html", post=post, replies=replies)
+    return render_template("forum/show.html", post=post, replies=replies, draft=draft,
+                           notes=notes or [])
 
 
 @bp.route("/new", methods=["GET", "POST"])
@@ -57,10 +63,13 @@ def new():
     if request.method == "POST":
         title = request.form.get("title", "").strip()
         body = request.form.get("body", "").strip()
+        notes = [] if request.form.get("send_anyway") else grace.check(title + "\n" + body)
         if not title or not body:
             flash("Please add both a title and a message.")
         elif len(body) > 5000:
             flash("Please keep posts under 5,000 characters.")
+        elif notes:
+            return render_template("forum/new.html", form=request.form, notes=notes)
         else:
             execute("INSERT INTO posts (user_id, title, body, kind, source_note)"
                     " VALUES (?, ?, ?, ?, ?)",
@@ -79,8 +88,11 @@ def reply(post_id):
     if not post:
         abort(404)
     body = request.form.get("body", "").strip()
+    notes = [] if request.form.get("send_anyway") else grace.check(body)
     if not body:
         flash("Your reply was empty.")
+    elif notes:
+        return show_with(post_id, draft=body, notes=notes)
     else:
         execute("INSERT INTO posts (user_id, parent_id, body, kind) VALUES (?, ?, ?, ?)",
                 (g.user["id"], post_id, body[:5000], _kind()))
