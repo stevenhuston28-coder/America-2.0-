@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Plan a gathering{% endblock %}
+{% block body %}
+<h1>Plan a gathering</h1>
+<form method="post" class="form">
+  {% include "_csrf.html" %}
+  <label>What is it? <input name="title" value="{{ form.title }}" required maxlength="140" placeholder="e.g. Sunday soup swap"></label>
+  <label>Date and time <input name="starts_at" type="datetime-local" value="{{ form.starts_at }}" required></label>
+  <label>Where <input name="location" value="{{ form.location }}" required placeholder="A public place, or a home address you're happy to share"></label>
+  {% if my_groups %}<label>Hosted by a group? (optional) <select name="group_id"><option value="">Just me</option>{% for gr in my_groups %}<option value="{{ gr.id }}">{{ gr.name }}</option>{% endfor %}</select></label>{% endif %}
+  <label>Details <textarea name="description" rows="5" required>{{ form.description }}</textarea></label>
+  <p class="hint">Small is good. The best gatherings give people something to do together: cook, fix, clean, play. Make it clear newcomers are welcome.</p>
+  <button class="button">Send for review</button>
+</form>
+{% endblock %}

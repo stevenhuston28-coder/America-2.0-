@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}{{ e.title }}{% endblock %}
+{% block body %}
+<p><a href="{{ url_for('community.events') }}">← All gatherings</a></p>
+{% if e.status != 'approved' %}<p class="note">Waiting for a moderator.</p>{% endif %}
+<h1>{{ e.title }}</h1>
+<p><strong>{{ e.starts_at|when }}</strong><br>{{ e.location }}</p>
+<p class="muted">Hosted by {{ e.host }}{% if e.group_name %} for <a href="{{ url_for('community.group', group_id=e.group_id) }}">{{ e.group_name }}</a>{% endif %}</p>
+{{ e.description|paragraphs }}
+{% if me and me.status == 'verified' and e.status == 'approved' %}
+<form method="post" action="{{ url_for('community.rsvp', event_id=e.id) }}">{% include "_csrf.html" %}
+{% if me_going %}<p>You're going. <button name="cancel" value="1" class="button secondary small">I can't make it</button></p>
+{% else %}<button class="button">I'll be there</button>{% endif %}</form>{% endif %}
+<h2>Who's going ({{ going|length }})</h2>
+{% if me and me.status == 'verified' %}<p>{% for x in going %}{{ x.full_name }}{% if not loop.last %}, {% endif %}{% else %}Be the first.{% endfor %}</p>
+{% else %}<p class="muted">Verified residents can see who's going.</p>{% endif %}
+{% endblock %}

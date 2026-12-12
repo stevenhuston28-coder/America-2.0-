@@ -129,3 +129,44 @@ CREATE TABLE IF NOT EXISTS corrections (
     author_id       INTEGER REFERENCES users(id),
     created_at      TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Local groups: block clubs, congregations, teams, volunteer crews.
+CREATE TABLE IF NOT EXISTS groups (
+    id              INTEGER PRIMARY KEY,
+    name            TEXT NOT NULL,
+    kind            TEXT NOT NULL DEFAULT 'other',
+    description     TEXT NOT NULL,
+    meets           TEXT NOT NULL DEFAULT '',
+    contact         TEXT NOT NULL DEFAULT '',
+    created_by      INTEGER REFERENCES users(id),
+    status          TEXT NOT NULL DEFAULT 'pending',
+    created_at      TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS group_members (
+    group_id        INTEGER NOT NULL REFERENCES groups(id),
+    user_id         INTEGER NOT NULL REFERENCES users(id),
+    joined_at       TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (group_id, user_id)
+);
+
+-- In-person gatherings. Face to face is where trust gets built.
+CREATE TABLE IF NOT EXISTS events (
+    id              INTEGER PRIMARY KEY,
+    title           TEXT NOT NULL,
+    description     TEXT NOT NULL,
+    starts_at       TEXT NOT NULL,   -- YYYY-MM-DDTHH:MM, local time
+    location        TEXT NOT NULL,
+    group_id        INTEGER REFERENCES groups(id),
+    created_by      INTEGER REFERENCES users(id),
+    status          TEXT NOT NULL DEFAULT 'pending',
+    reviewed_by     INTEGER REFERENCES users(id),
+    created_at      TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS rsvps (
+    event_id        INTEGER NOT NULL REFERENCES events(id),
+    user_id         INTEGER NOT NULL REFERENCES users(id),
+    created_at      TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (event_id, user_id)
+);

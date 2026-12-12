@@ -106,6 +106,23 @@ def seed(app):
             " VALUES (?, ?, ?, 'city_answer', 'approved', ?, datetime('now'))",
             (ids["staff@example.org"], q, "Thanks for flagging these. Street crews have 8th Street"
              " on next Tuesday's patching list, weather permitting.", mod))
+    from datetime import datetime as _dt
+    gid = execute("INSERT INTO groups (name, kind, description, meets, contact, created_by, status)"
+                  " VALUES (?, ?, ?, ?, ?, ?, 'approved')",
+                  ("8th Street Block Club", "block",
+                   "Neighbors on 8th Street between 10th and 14th Ave. We shovel for each other,"
+                   " swap tools and throw one block party a year.",
+                   "Second Sunday, 4 pm, rotating porches", "", ids["ana@example.org"]))
+    for who in ("ana@example.org", "ruth@example.org"):
+        execute("INSERT INTO group_members (group_id, user_id) VALUES (?, ?)", (gid, ids[who]))
+    soon = (_dt.now() + timedelta(days=3)).replace(hour=17, minute=30)
+    eid = execute("INSERT INTO events (title, description, starts_at, location, group_id,"
+                  " created_by, status) VALUES (?, ?, ?, ?, ?, ?, 'approved')",
+                  ("Soup swap and sledding", "Bring a pot of soup (or just a bowl). Kids sled,"
+                   " grown-ups talk. Newcomers especially welcome.",
+                   soon.strftime("%Y-%m-%dT%H:%M"), "Horace Mann Park warming house", gid,
+                   ids["ana@example.org"]))
+    execute("INSERT INTO rsvps (event_id, user_id) VALUES (?, ?)", (eid, ids["ruth@example.org"]))
     from .db import set_setting
     set_setting("pilot_area", "Horace Mann")
     for code in ("FOUND3R1", "FOUND3R2", "FOUND3R3"):

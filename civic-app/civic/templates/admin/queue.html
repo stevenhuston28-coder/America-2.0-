@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}Moderate{% endblock %}
 {% block body %}
-<div class="row-between"><h1>Moderation queue</h1><span>{% if me.role == 'admin' %}<a href="{{ url_for('moderation.people') }}">People and roles</a> · <a href="{{ url_for('pilot.invites') }}">Invite codes</a> · {% endif %}<a href="{{ url_for('pilot.flyer') }}">Printable sign-up flyer</a></span></div>
+<div class="row-between"><h1>Moderation queue</h1><span>{% if me.role == 'admin' %}<a href="{{ url_for('moderation.people') }}">People and roles</a> · <a href="{{ url_for('pilot.invites') }}">Invite codes</a> · {% endif %}<a href="{{ url_for('community.review') }}">Groups and gatherings</a> · <a href="{{ url_for('pilot.flyer') }}">Printable sign-up flyer</a></span></div>
 <p class="muted">Approve what's true, local and kind enough. When you hold a post, name the rule and leave a short, kind note: the author sees both. Monthly counts by rule are public on the <a href="{{ url_for('pilot.transparency') }}">transparency page</a>.</p>
 
 <h2>New residents to verify ({{ users|length }})</h2>

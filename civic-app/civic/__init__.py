@@ -45,7 +45,7 @@ def create_app(test_config=None):
     with app.app_context():
         db.init_db()
 
-    from . import auth, forum, news, projects, permits, digest, moderation, pilot, cli
+    from . import auth, forum, news, projects, permits, digest, moderation, pilot, community, cli
 
     app.register_blueprint(auth.bp)
     app.register_blueprint(forum.bp)
@@ -55,6 +55,7 @@ def create_app(test_config=None):
     app.register_blueprint(digest.bp)
     app.register_blueprint(moderation.bp)
     app.register_blueprint(pilot.bp)
+    app.register_blueprint(community.bp)
     cli.register(app)
 
     app.before_request(auth.load_user)

@@ -266,3 +266,31 @@ def test_forum_post_keeps_how_you_know(app, client):
                                     "source_note": "I skated there today"})
     with app.app_context():
         assert query("SELECT source_note FROM posts", one=True)["source_note"] == "I skated there today"
+
+
+def test_groups_and_gatherings(app, client):
+    login(client, "res@x.org")
+    client.post("/groups/new", data={"name": "Elm Block Club", "kind": "block",
+                                     "description": "Neighbors on Elm"})
+    soon = (date.today() + timedelta(days=2)).isoformat() + "T18:00"
+    client.post("/gatherings/new", data={"title": "Chili night", "description": "Bring a dish",
+                                         "location": "Park shelter", "starts_at": soon})
+    client.post("/gatherings/new", data={"title": "Past", "description": "x", "location": "y",
+                                         "starts_at": "2020-01-01T10:00"})
+    assert b"Chili night" not in client.get("/gatherings/").data  # waits for a moderator
+    with app.app_context():
+        assert query("SELECT COUNT(*) n FROM events", one=True)["n"] == 1
+        gid = query("SELECT id FROM groups", one=True)["id"]
+        eid = query("SELECT id FROM events", one=True)["id"]
+    client.post("/signout")
+    login(client, "mod@x.org")
+    client.post("/moderate/community", data={"type": "group", "id": gid, "decision": "approved"})
+    client.post("/moderate/community", data={"type": "event", "id": eid, "decision": "approved"})
+    client.post(f"/gatherings/{eid}/rsvp")
+    client.post(f"/gatherings/{eid}/rsvp")
+    client.post(f"/groups/{gid}/join")
+    assert b"1 going" in client.get("/gatherings/").data
+    assert b"2 members" in client.get("/groups/").data
+    from civic.digest import build_digest
+    with app.app_context():
+        assert [e["title"] for e in build_digest(None)["events"]] == ["Chili night"]

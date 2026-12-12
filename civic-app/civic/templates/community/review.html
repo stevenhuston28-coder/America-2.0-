@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Groups and gatherings to review{% endblock %}
+{% block body %}
+<p><a href="{{ url_for('moderation.queue') }}">← Moderation queue</a></p>
+<h1>Groups and gatherings to review</h1>
+<h2>Groups ({{ groups|length }})</h2>
+{% for gr in groups %}<div class="mod"><p><strong>{{ gr.name }}</strong> · {{ KINDS.get(gr.kind) }} · listed by {{ gr.full_name }}</p>{{ gr.description|paragraphs }}
+<p class="muted">{{ gr.meets }} {{ gr.contact }}</p>
+<form method="post" class="inline-form">{% include "_csrf.html" %}<input type="hidden" name="type" value="group"><input type="hidden" name="id" value="{{ gr.id }}">
+<button name="decision" value="approved" class="button small">List it</button><button name="decision" value="rejected" class="button small secondary">Don't list</button></form></div>
+{% else %}<p class="muted">Nothing waiting.</p>{% endfor %}
+<h2>Gatherings ({{ events|length }})</h2>
+{% for e in events %}<div class="mod"><p><strong>{{ e.title }}</strong> · {{ e.starts_at|when }} · {{ e.location }} · by {{ e.full_name }}</p>{{ e.description|paragraphs }}
+<form method="post" class="inline-form">{% include "_csrf.html" %}<input type="hidden" name="type" value="event"><input type="hidden" name="id" value="{{ e.id }}">
+<button name="decision" value="approved" class="button small">Approve</button><button name="decision" value="rejected" class="button small secondary">Decline</button></form></div>
+{% else %}<p class="muted">Nothing waiting.</p>{% endfor %}
+{% endblock %}

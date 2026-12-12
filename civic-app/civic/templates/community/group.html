@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}{{ gr.name }}{% endblock %}
+{% block body %}
+<p><a href="{{ url_for('community.groups') }}">← All groups</a></p>
+<p><span class="label">{{ KINDS.get(gr.kind, 'Group') }}</span>{% if gr.status != 'approved' %} <span class="badge at_risk">Waiting for a moderator</span>{% endif %}</p>
+<h1>{{ gr.name }}</h1>
+{{ gr.description|paragraphs }}
+{% if gr.meets %}<p><strong>When and where:</strong> {{ gr.meets }}</p>{% endif %}
+{% if gr.contact %}<p><strong>Contact:</strong> {{ gr.contact }}</p>{% endif %}
+{% if me and me.status == 'verified' and gr.status == 'approved' %}
+<form method="post" action="{{ url_for('community.join_group', group_id=gr.id) }}">{% include "_csrf.html" %}
+{% if is_member %}<button name="leave" value="1" class="button secondary">Leave group</button>{% else %}<button class="button">Join this group</button>{% endif %}</form>{% endif %}
+<h2>Upcoming gatherings</h2>
+{% for e in events %}<p><a href="{{ url_for('community.event', event_id=e.id) }}">{{ e.title }}</a> · {{ e.starts_at|when }}</p>
+{% else %}<p class="muted">Nothing scheduled.</p>{% endfor %}
+<h2>Members here ({{ members|length }})</h2>
+{% if me and me.status == 'verified' %}<p>{% for m in members %}{{ m.full_name }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+{% else %}<p class="muted">Verified residents can see who's in the group.</p>{% endif %}
+{% endblock %}

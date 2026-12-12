@@ -41,6 +41,9 @@ def build_digest(user=None, now=None):
             (since,))
         d["my_reports"] = {r["project_id"] for r in query(
             "SELECT project_id FROM project_comments WHERE user_id = ?", (user["id"],))}
+    from .community import upcoming_events
+    week = (now + timedelta(days=7)).strftime("%Y-%m-%dT%H:%M")
+    d["events"] = upcoming_events(limit=10, until=week)
     from .permits import summarize
     d["permits"] = summarize()
     return d
@@ -80,6 +83,10 @@ def digest_text(user, d):
     section("From your neighbors", [
         f"  - {p['full_name']}: {p['title'] or 'Re: ' + (p['parent_title'] or '')}"
         f"  {base}/forum/{p['parent_id'] or p['id']}" for p in d["posts"]])
+    from .community import when
+    section("Gatherings this week", [
+        f"  - {e['title']}, {when(e['starts_at'])}, {e['location']}  {base}/gatherings/{e['id']}"
+        for e in d["events"]])
     section("Housing projects open for comment", [
         f"  - {p['name']} ({p['address']}), closes {p['comment_closes']}  {base}/projects/{p['id']}"
         for p in d["open_projects"]])

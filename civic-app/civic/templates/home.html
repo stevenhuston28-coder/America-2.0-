@@ -25,6 +25,11 @@
     {% else %}<p class="muted">No permit data loaded yet.</p>{% endif %}
   </section>
   <section class="card">
+    <h2><a href="{{ url_for('community.events') }}">Gatherings</a></h2>
+    {% for e in d.events %}<p><a href="{{ url_for('community.event', event_id=e.id) }}">{{ e.title }}</a><br><span class="muted">{{ e.starts_at|when }}</span></p>
+    {% else %}<p class="muted">Nothing on the calendar this week. <a href="{{ url_for('community.groups') }}">Find a local group</a>.</p>{% endfor %}
+  </section>
+  <section class="card">
     <h2><a href="{{ url_for('news.index') }}">Local news</a></h2>
     {% for n in d.recent_news %}
       <p><a href="{{ url_for('news.show', item_id=n.id) }}">{{ n.title }}</a><br><span class="muted">{{ n.source_name or 'Staff' }}</span></p>
