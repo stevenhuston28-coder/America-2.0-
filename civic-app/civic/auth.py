@@ -19,6 +19,7 @@ from .db import execute, query
 bp = Blueprint("auth", __name__)
 
 ROLE_RANK = {"resident": 0, "moderator": 1, "staff": 2, "admin": 3}
+MAX_FAILURES = 10  # per email, per 15 minutes
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -132,12 +133,19 @@ def register():
 def login():
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
+        recent = query("SELECT COUNT(*) n FROM login_failures WHERE email = ?"
+                       " AND created_at >= datetime('now', '-15 minutes')", (email,), one=True)["n"]
+        if recent >= MAX_FAILURES:
+            flash("Too many tries. Wait 15 minutes, or ask a moderator to reset your password.")
+            return render_template("auth/login.html"), 429
         user = query("SELECT * FROM users WHERE email = ?", (email,), one=True)
         if user and check_password_hash(user["password_hash"], request.form.get("password", "")):
+            execute("DELETE FROM login_failures WHERE email = ?", (email,))
             session.clear()
             session["user_id"] = user["id"]
             nxt = request.args.get("next", "")
             return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else url_for("home"))
+        execute("INSERT INTO login_failures (email) VALUES (?)", (email,))
         flash("That email and password don't match.")
     return render_template("auth/login.html")
 

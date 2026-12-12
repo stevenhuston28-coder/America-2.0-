@@ -459,3 +459,10 @@ def test_kept_pct_counts_overdue_as_missed():
     assert kept_pct(1, 100, 1) == 50
     assert kept_pct(0, None, 0) is None
     assert kept_pct(4, 75, 0) == 75
+
+
+def test_signin_slows_password_guessing(client):
+    for _ in range(10):
+        client.post("/signin", data={"email": "res@x.org", "password": "guess"})
+    r = client.post("/signin", data={"email": "res@x.org", "password": "password123"})
+    assert r.status_code == 429

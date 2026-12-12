@@ -196,3 +196,11 @@ CREATE TABLE IF NOT EXISTS messages (
     read_at         TEXT,
     created_at      TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Failed sign-in attempts, to slow down password guessing.
+CREATE TABLE IF NOT EXISTS login_failures (
+    id              INTEGER PRIMARY KEY,
+    email           TEXT NOT NULL,
+    created_at      TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_login_failures ON login_failures(email, created_at);
