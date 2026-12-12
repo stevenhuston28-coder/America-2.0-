@@ -30,6 +30,14 @@
   </form></div>
 {% else %}<p class="muted">Nothing waiting.</p>{% endfor %}
 
+<h2>Questions for the city ({{ questions|length }})</h2>
+{% for q in questions %}<div class="mod">
+  <p><strong>{{ q.title }}</strong> · {{ q.full_name }} · {{ q.created_at|nice_date }}</p>{{ q.body|paragraphs }}
+  <form method="post" action="{{ url_for('ask.review', qid=q.id) }}" class="inline-form">{% include "_csrf.html" %}
+  <button name="decision" value="open" class="button small">Send to the city</button>
+  <button name="decision" value="rejected" class="button small secondary">Don't send</button></form></div>
+{% else %}<p class="muted">Nothing waiting.</p>{% endfor %}
+
 <h2>Housing project comments ({{ comments|length }})</h2>
 {% for c in comments %}<div class="mod">
   <p><strong>{{ c.project_name }}</strong> · {{ c.full_name }} · {{ c.stance }}{% if c.topics %} · {{ c.topics }}{% endif %}</p>

@@ -22,6 +22,7 @@ def create_app(test_config=None):
         CITY_NAME=os.environ.get("CITY_NAME", "Fargo"),
         PERMIT_TARGET_DAYS=int(os.environ.get("PERMIT_TARGET_DAYS", "60")),
         COMMENT_WINDOW_DAYS=21,
+        QUESTION_TARGET_DAYS=int(os.environ.get("QUESTION_TARGET_DAYS", "10")),
         # Email for the daily digest. Leave SMTP_HOST empty to print digests
         # to the screen instead of sending them.
         SMTP_HOST=os.environ.get("SMTP_HOST", ""),
@@ -45,7 +46,7 @@ def create_app(test_config=None):
     with app.app_context():
         db.init_db()
 
-    from . import auth, forum, news, projects, permits, digest, moderation, pilot, community, cli
+    from . import auth, forum, news, projects, permits, digest, moderation, pilot, community, ask, cli
 
     app.register_blueprint(auth.bp)
     app.register_blueprint(forum.bp)
@@ -56,6 +57,7 @@ def create_app(test_config=None):
     app.register_blueprint(moderation.bp)
     app.register_blueprint(pilot.bp)
     app.register_blueprint(community.bp)
+    app.register_blueprint(ask.bp)
     cli.register(app)
 
     app.before_request(auth.load_user)

@@ -170,3 +170,18 @@ CREATE TABLE IF NOT EXISTS rsvps (
     created_at      TEXT NOT NULL DEFAULT (datetime('now')),
     PRIMARY KEY (event_id, user_id)
 );
+
+-- Questions residents ask the city, answered in public against a clock.
+CREATE TABLE IF NOT EXISTS questions (
+    id              INTEGER PRIMARY KEY,
+    user_id         INTEGER NOT NULL REFERENCES users(id),
+    topic           TEXT NOT NULL DEFAULT 'other',
+    title           TEXT NOT NULL,
+    body            TEXT NOT NULL,
+    status          TEXT NOT NULL DEFAULT 'pending',  -- pending | open | rejected | answered
+    approved_at     TEXT,
+    answer          TEXT NOT NULL DEFAULT '',
+    answered_by     INTEGER REFERENCES users(id),
+    answered_at     TEXT,
+    created_at      TEXT NOT NULL DEFAULT (datetime('now'))
+);

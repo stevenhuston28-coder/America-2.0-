@@ -24,10 +24,12 @@ def queue():
         "SELECT c.*, u.full_name, pr.name AS project_name FROM project_comments c"
         " JOIN users u ON u.id = c.user_id JOIN projects pr ON pr.id = c.project_id"
         " WHERE c.status = 'pending' ORDER BY c.created_at")
+    questions = query("SELECT q.*, u.full_name FROM questions q JOIN users u ON u.id = q.user_id"
+                      " WHERE q.status = 'pending' ORDER BY q.created_at")
     users = [dict(u, street_ok=street_allowed(u["street_address"]),
                   invite_label=_invite_label(u["invite_id"])) for u in users]
     return render_template("admin/queue.html", users=users, posts=posts, comments=comments,
-                           RULES=RULES)
+                           questions=questions, RULES=RULES)
 
 
 def _invite_label(invite_id):

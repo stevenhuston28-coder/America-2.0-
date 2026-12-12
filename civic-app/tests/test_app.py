@@ -294,3 +294,33 @@ def test_groups_and_gatherings(app, client):
     from civic.digest import build_digest
     with app.app_context():
         assert [e["title"] for e in build_digest(None)["events"]] == ["Chili night"]
+
+
+def test_ask_the_city_clock(app, client):
+    login(client, "res@x.org")
+    client.post("/ask/new", data={"topic": "parks", "title": "When does the rink open",
+                                  "body": "Kids are asking"})
+    assert b"When does the rink open" not in client.get("/ask/").data.split(b"Waiting, oldest")[1]
+    with app.app_context():
+        qid = query("SELECT id, title FROM questions", one=True)
+        assert qid["title"].endswith("?")
+        qid = qid["id"]
+    client.post("/signout")
+    login(client, "mod@x.org")
+    client.post(f"/ask/{qid}/review", data={"decision": "open"})
+    with app.app_context():
+        execute("UPDATE questions SET approved_at = datetime('now', '-12 days') WHERE id = ?", (qid,))
+    client.post("/signout")
+    r = client.get("/ask/")
+    assert b"waiting 12 days" in r.data
+    login(client, "res@x.org")
+    client.post(f"/ask/{qid}/answer", data={"answer": "Soon"})  # residents can't answer
+    client.post("/signout")
+    login(client, "staff@x.org")
+    client.post(f"/ask/{qid}/answer", data={"answer": "December 15."})
+    r = client.get(f"/ask/{qid}")
+    assert b"December 15." in r.data and b"answered in 12 days" in r.data and b"Stef Staff" in r.data
+    from civic.ask import stats
+    with app.app_context():
+        s = stats()
+        assert s["answered"] == 1 and s["within_target_pct"] == 0

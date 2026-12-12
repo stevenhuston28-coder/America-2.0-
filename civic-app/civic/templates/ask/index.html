@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Ask the city{% endblock %}
+{% block body %}
+<div class="row-between"><h1>Ask the city</h1>{% if me and me.status == 'verified' %}<a class="button" href="{{ url_for('ask.new') }}">Ask a question</a>{% endif %}</div>
+<p>Questions from {{ city_name }} residents, answered in public by city staff under their own names. The goal is an answer within <strong>{{ s.target }} days</strong>. Everyone can see how long each question has waited.</p>
+<div class="grid3">
+  <section class="card"><h2>Waiting for an answer</h2><p class="big">{{ s.open }}</p><p>{{ s.overdue }} past {{ s.target }} days.</p></section>
+  <section class="card"><h2>Answered</h2><p class="big">{{ s.answered }}</p><p>{% if s.within_target_pct is not none %}{{ s.within_target_pct }}% within {{ s.target }} days.{% else %}None yet.{% endif %}</p></section>
+  <section class="card"><h2>Typical wait</h2><p class="big">{{ s.median_answer_days|int if s.median_answer_days is not none else '—' }}</p><p>days from question to answer (median).</p></section>
+</div>
+<nav class="chips"><a href="{{ url_for('ask.index') }}" class="{{ 'on' if not topic }}">All topics</a>{% for k, v in TOPICS.items() %}<a href="{{ url_for('ask.index', topic=k) }}" class="{{ 'on' if topic == k }}">{{ v }}</a>{% endfor %}</nav>
+{% if mine %}<div class="note">{% for q in mine %}<p>Your question "{{ q.title }}" {% if q.status == 'pending' %}is waiting for a moderator{% else %}wasn't sent to the city. It may already be answered, or may be better as a forum post{% endif %}.</p>{% endfor %}</div>{% endif %}
+<h2>Waiting, oldest first</h2>
+{% for q in open_qs %}{% set d = question_days(q) %}<article class="item">
+  <h3><a href="{{ url_for('ask.show', qid=q.id) }}">{{ q.title }}</a></h3>
+  <p class="muted">{{ TOPICS[q.topic] }} · asked by {{ q.full_name }} · <span class="badge {{ 'over' if d > s.target else ('at_risk' if d > s.target * 0.75 else 'on_track') }}">waiting {{ d }} day{{ '' if d == 1 else 's' }}</span></p>
+</article>{% else %}<p class="muted">No questions waiting.</p>{% endfor %}
+<h2>Recently answered</h2>
+{% for q in answered %}{% set d = question_days(q) %}<article class="item">
+  <h3><a href="{{ url_for('ask.show', qid=q.id) }}">{{ q.title }}</a></h3>
+  <p class="muted">{{ TOPICS[q.topic] }} · answered by {{ q.answerer }} in {{ d }} day{{ '' if d == 1 else 's' }}</p>
+</article>{% else %}<p class="muted">No answers yet.</p>{% endfor %}
+{% endblock %}

@@ -30,6 +30,8 @@ def build_digest(user=None, now=None):
         " AND report_posted_at IS NULL ORDER BY comment_closes", (today, today))
     d["reports"] = query(
         "SELECT * FROM projects WHERE report_posted_at >= ? ORDER BY report_posted_at", (since,))
+    d["answers"] = query("SELECT * FROM questions WHERE status = 'answered' AND answered_at >= ?"
+                         " ORDER BY answered_at", (since,))
     d["posts"] = []
     d["my_reports"] = set()
     if user is not None and user["status"] == "verified":
@@ -93,6 +95,7 @@ def digest_text(user, d):
     section("The city responded", [
         f"  - {p['name']}{' (you commented)' if p['id'] in d['my_reports'] else ''}"
         f"  {base}/projects/{p['id']}" for p in d["reports"]])
+    section("The city answered", [f"  - {q['title']}  {base}/ask/{q['id']}" for q in d["answers"]])
     r = d["permits"]["reviews"]
     if r["count"]:
         lines.append(f"PERMIT CLOCK: {r['over']} of {r['active']} active plan reviews are past the"

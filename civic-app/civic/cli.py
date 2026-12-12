@@ -106,7 +106,7 @@ def seed(app):
             " VALUES (?, ?, ?, 'city_answer', 'approved', ?, datetime('now'))",
             (ids["staff@example.org"], q, "Thanks for flagging these. Street crews have 8th Street"
              " on next Tuesday's patching list, weather permitting.", mod))
-    from datetime import datetime as _dt
+    from datetime import datetime as _dt, timezone as _tz
     gid = execute("INSERT INTO groups (name, kind, description, meets, contact, created_by, status)"
                   " VALUES (?, ?, ?, ?, ?, ?, 'approved')",
                   ("8th Street Block Club", "block",
@@ -123,6 +123,23 @@ def seed(app):
                    soon.strftime("%Y-%m-%dT%H:%M"), "Horace Mann Park warming house", gid,
                    ids["ana@example.org"]))
     execute("INSERT INTO rsvps (event_id, user_id) VALUES (?, ?)", (eid, ids["ruth@example.org"]))
+    def ask(who, topic, title, body, days_ago, answer=None, took=None):
+        approved = (_dt.now(_tz.utc).replace(tzinfo=None) - timedelta(days=days_ago)).strftime("%Y-%m-%d %H:%M:%S")
+        answered = ((_dt.now(_tz.utc).replace(tzinfo=None) - timedelta(days=days_ago - took)).strftime("%Y-%m-%d %H:%M:%S")
+                    if answer else None)
+        execute("INSERT INTO questions (user_id, topic, title, body, status, approved_at, answer,"
+                " answered_by, answered_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (ids[who], topic, title, body, "answered" if answer else "open", approved,
+                 answer or "", staff if answer else None, answered, approved))
+
+    ask("ruth@example.org", "parks", "Will the Horace Mann rink be flooded this winter?",
+        "Last year it opened in late January. Families are asking.", 9,
+        "Yes. Parks crews plan to flood it the week of December 15, once nights stay below"
+        " 10 degrees. We'll post here if the weather delays it.", 4)
+    ask("dev@example.org", "streets", "Why was 10th Street plowed before 8th Street?",
+        "8th has the school bus route.", 13)
+    ask("ana@example.org", "housing", "How are income-restricted units checked each year?",
+        "For projects like Hawthorne Commons, who makes sure the rents stay affordable?", 3)
     from .db import set_setting
     set_setting("pilot_area", "Horace Mann")
     for code in ("FOUND3R1", "FOUND3R2", "FOUND3R3"):

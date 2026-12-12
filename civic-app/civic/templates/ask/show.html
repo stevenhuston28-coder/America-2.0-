@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}{{ q.title }}{% endblock %}
+{% block body %}
+<p><a href="{{ url_for('ask.index') }}">← All questions</a></p>
+<p><span class="label">{{ TOPICS[q.topic] }}</span></p>
+<h1>{{ q.title }}</h1>
+<p class="muted">Asked by {{ q.full_name }}{% if q.neighborhood %}, {{ q.neighborhood }}{% endif %} · {{ q.created_at|nice_date }}</p>
+{{ q.body|paragraphs }}
+{% set d = question_days(q) %}
+{% if q.status == 'answered' %}
+<section class="report"><h2>The city's answer</h2>
+<p><span class="badge city">City answer</span> {{ q.answerer }}, City of {{ city_name }} · {{ q.answered_at|nice_date }} · answered in {{ d }} day{{ '' if d == 1 else 's' }}</p>
+{{ q.answer|paragraphs }}</section>
+{% elif q.status == 'open' %}<p class="note">Sent to the city {{ q.approved_at|nice_date }}. Waiting {{ d }} day{{ '' if d == 1 else 's' }} so far (goal: {{ target }}).</p>
+{% elif q.status == 'pending' %}<p class="note">Waiting for a moderator to check it.</p>
+{% else %}<p class="note">This question wasn't sent to the city.</p>{% endif %}
+{% if me and me.role in ('staff','admin') and q.status in ('open','answered') %}
+<form method="post" action="{{ url_for('ask.answer', qid=q.id) }}" class="form">
+  {% include "_csrf.html" %}
+  <label>{{ 'Update the answer' if q.status == 'answered' else 'Answer as ' ~ me.full_name }}
+  <textarea name="answer" rows="6">{{ q.answer }}</textarea></label>
+  <p class="hint">Answer plainly, and say what happens next. If the answer is "no" or "we don't know yet," say so and say why. Your name and the date are shown.</p>
+  <button class="button">Publish answer</button>
+</form>{% endif %}
+{% endblock %}

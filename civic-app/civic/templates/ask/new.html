@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Ask the city{% endblock %}
+{% block body %}
+<h1>Ask the city a question</h1>
+<p>Good questions are about something the city does or decides. If it's an emergency, call 911. To report a pothole or missed garbage pickup, the city's own service line is faster; ask here when you want a public answer everyone can read.</p>
+<form method="post" class="form">
+  {% include "_csrf.html" %}
+  <label>Topic <select name="topic">{% for k, v in TOPICS.items() %}<option value="{{ k }}" {% if form.topic == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+  <label>Your question <input name="title" value="{{ form.title }}" required maxlength="200" placeholder="e.g. When will the 10th Street sidewalk be repaired?"></label>
+  <label>Background <textarea name="body" rows="5" required maxlength="3000" placeholder="What you've seen, where, and anything you've already tried.">{{ form.body }}</textarea></label>
+  <p class="hint">Your name is shown with your question. Assume the person answering wants to help.</p>
+  <button class="button">Send for review</button>
+</form>
+{% endblock %}

@@ -22,6 +22,9 @@
 {% for p in d.open_projects %}<p><a href="{{ url_for('projects.show', project_id=p.id) }}">{{ p.name }}</a>, {{ p.address }} · closes {{ p.comment_closes|nice_date }}</p>
 {% else %}<p class="muted">None right now.</p>{% endfor %}
 
+{% if d.answers %}<h2>The city answered</h2>
+{% for q in d.answers %}<p><a href="{{ url_for('ask.show', qid=q.id) }}">{{ q.title }}</a></p>{% endfor %}{% endif %}
+
 {% if d.reports %}<h2>The city responded</h2>
 {% for p in d.reports %}<p><a href="{{ url_for('projects.show', project_id=p.id) }}">{{ p.name }}</a>{% if p.id in d.my_reports %} <span class="badge on_track">You commented</span>{% endif %}</p>{% endfor %}{% endif %}
 
