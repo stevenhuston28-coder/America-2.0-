@@ -406,3 +406,34 @@ def test_admin_password_reset_and_change(app, client):
     client.post("/signout")
     assert client.post("/signin", data={"email": "res@x.org",
                                          "password": "brand-new-password"}).status_code == 302
+
+
+def test_directory_opt_in_and_moderated_notes(app, client):
+    from civic.auth import create_user
+    with app.app_context():
+        create_user("sam@x.org", "password123", "Sam Shovel", "4 Main St", status="verified")
+    login(client, "sam@x.org")
+    client.post("/neighbors/me", data={"in_directory": "1", "bio": "Have a snowblower",
+                                       "helps_with": ["snow", "bogus"]})
+    client.post("/signout")
+    login(client, "res@x.org")
+    r = client.get("/neighbors/?help=snow")
+    assert b"Sam Shovel" in r.data and b"Shoveling snow" in r.data
+    assert b"<h3>Rae Resident" not in client.get("/neighbors/").data  # not opted in
+    with app.app_context():
+        sam = query("SELECT id FROM users WHERE email='sam@x.org'", one=True)["id"]
+    client.post(f"/neighbors/{sam}/contact", data={"body": "Could you help Saturday?"})
+    client.post("/signout")
+    login(client, "sam@x.org")
+    assert b"Could you help" not in client.get("/neighbors/inbox").data
+    client.post("/signout")
+    login(client, "mod@x.org")
+    with app.app_context():
+        nid = query("SELECT id FROM messages", one=True)["id"]
+    client.post(f"/moderate/note/{nid}", data={"decision": "approved"})
+    client.post("/signout")
+    login(client, "sam@x.org")
+    assert b"Directory (1)" in client.get("/").data
+    r = client.get("/neighbors/inbox")
+    assert b"Could you help" in r.data and b"res@x.org" in r.data
+    assert b"Directory (1)" not in client.get("/").data

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Your directory listing{% endblock %}
+{% block body %}
+<h1>Your directory listing</h1>
+<form method="post" class="form">
+  {% include "_csrf.html" %}
+  <label class="check"><input type="checkbox" name="in_directory" value="1" {% if me.in_directory %}checked{% endif %}> List me in the neighbor directory</label>
+  <label>A line or two about you (optional) <textarea name="bio" rows="3" maxlength="400" placeholder="e.g. Retired teacher, 30 years on 9th Street. Usually out walking the dog around 7.">{{ me.bio }}</textarea></label>
+  <fieldset><legend>I'm glad to help with</legend>
+  {% for k, v in HELP.items() %}<label class="check"><input type="checkbox" name="helps_with" value="{{ k }}" {% if k in mine %}checked{% endif %}> {{ v }}</label>{% endfor %}</fieldset>
+  <label>Languages you speak (optional) <input name="languages" value="{{ me.languages }}" maxlength="120" placeholder="e.g. English, Spanish, Somali"></label>
+  <p class="hint">Neighbors can send you a short note. Notes are checked by a moderator first, and you'll see the sender's email so you can reply if you want to. Your address is never shown.</p>
+  <button class="button">Save</button>
+</form>
+{% endblock %}

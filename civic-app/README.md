@@ -12,7 +12,8 @@ It also has:
 5. **Ask the city.** Residents ask questions; city staff answer in public under their own names. A clock shows how long every question has waited, against a 10-day goal.
 6. **Groups and gatherings.** Block clubs, congregations, teams and volunteer crews can list themselves, and anyone can propose an in-person get-together that neighbors can say they'll attend.
 7. **Honesty and grace built in.** News items are labelled (report, city announcement, public data, event, opinion) and need a source; corrections are public and permanent. Forum posts can say "how do you know?". Before a heated post is sent, the site offers a gentle pause to reread it (it never blocks). Housing comments can answer "what might a neighbor who disagrees be worried about?"
-8. **Launch tools** for starting in one neighborhood: invite codes, an allowed-streets list, named moderation rules with a public monthly report, official "city answer" posts and a printable QR-code sign-up flyer.
+8. **Neighbor directory.** An opt-in list of neighbors and what they're glad to help with (snow, rides, tools, translating and more). Neighbors can send each other short notes, checked by a moderator first.
+9. **Launch tools** for starting in one neighborhood: invite codes, an allowed-streets list, named moderation rules with a public monthly report, official "city answer" posts and a printable QR-code sign-up flyer.
 
 Every verified member gets one **daily digest**: a single page (and, once you set up email, a single email) with everything new from the last day. When they reach the bottom, they're done.
 
@@ -176,7 +177,7 @@ The site reads these settings from the environment. All are optional when runnin
 ## For developers
 
 - Python + [Flask](https://flask.palletsprojects.com/), one SQLite database file, plain HTML templates. No JavaScript build step.
-- Code is in `civic/`: `forum.py`, `news.py`, `projects.py`, `permits.py`, `digest.py`, `moderation.py`, `auth.py`, `ask.py` (Ask the city), `community.py` (groups and gatherings), `pilot.py` (launch tools), `grace.py` (posting nudges).
+- Code is in `civic/`: `forum.py`, `news.py`, `projects.py`, `permits.py`, `digest.py`, `moderation.py`, `auth.py`, `ask.py` (Ask the city), `community.py` (groups and gatherings), `pilot.py` (launch tools), `grace.py` (posting nudges), `directory.py` (neighbor directory and notes).
 - Updating the app never wipes the data: new database columns are added automatically on startup. The database layout is `civic/schema.sql`.
 - Run the tests: `pip install pytest` then `pytest -q tests`.
 - Every form is protected against cross-site forgery, passwords are hashed, and user text is never rendered as HTML.

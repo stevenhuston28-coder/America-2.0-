@@ -24,12 +24,15 @@ def queue():
         "SELECT c.*, u.full_name, pr.name AS project_name FROM project_comments c"
         " JOIN users u ON u.id = c.user_id JOIN projects pr ON pr.id = c.project_id"
         " WHERE c.status = 'pending' ORDER BY c.created_at")
+    notes = query("SELECT m.*, s.full_name AS sender, r.full_name AS recipient FROM messages m"
+                  " JOIN users s ON s.id = m.sender_id JOIN users r ON r.id = m.recipient_id"
+                  " WHERE m.status = 'pending' ORDER BY m.created_at")
     questions = query("SELECT q.*, u.full_name FROM questions q JOIN users u ON u.id = q.user_id"
                       " WHERE q.status = 'pending' ORDER BY q.created_at")
     users = [dict(u, street_ok=street_allowed(u["street_address"]),
                   invite_label=_invite_label(u["invite_id"])) for u in users]
     return render_template("admin/queue.html", users=users, posts=posts, comments=comments,
-                           questions=questions, RULES=RULES)
+                           questions=questions, notes=notes, RULES=RULES)
 
 
 def _invite_label(invite_id):
@@ -137,3 +140,14 @@ def upload_permits():
             except ValueError as e:
                 flash(str(e))
     return render_template("admin/permits.html")
+
+
+@bp.route("/note/<int:note_id>", methods=["POST"])
+@role_required("moderator")
+def decide_note(note_id):
+    decision = request.form.get("decision")
+    if decision not in ("approved", "rejected"):
+        abort(400)
+    execute("UPDATE messages SET status = ? WHERE id = ?", (decision, note_id))
+    flash("Note delivered." if decision == "approved" else "Note not delivered.")
+    return redirect(url_for("moderation.queue"))

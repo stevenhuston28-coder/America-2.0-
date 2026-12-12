@@ -33,6 +33,10 @@ def init_db():
 NEW_COLUMNS = [
     ("users", "invite_id", "INTEGER REFERENCES invites(id)"),
     ("users", "founding_member", "INTEGER NOT NULL DEFAULT 0"),
+    ("users", "bio", "TEXT NOT NULL DEFAULT ''"),
+    ("users", "helps_with", "TEXT NOT NULL DEFAULT ''"),  # comma-separated, see directory.HELP
+    ("users", "languages", "TEXT NOT NULL DEFAULT ''"),
+    ("users", "in_directory", "INTEGER NOT NULL DEFAULT 0"),
     ("posts", "kind", "TEXT NOT NULL DEFAULT 'post'"),  # post | city_answer
     ("posts", "hold_rule", "TEXT NOT NULL DEFAULT ''"),
     ("posts", "source_note", "TEXT NOT NULL DEFAULT ''"),  # how the author knows

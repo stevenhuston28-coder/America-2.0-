@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Neighbor directory{% endblock %}
+{% block body %}
+<div class="row-between"><h1>Neighbor directory</h1><span><a href="{{ url_for('directory.inbox') }}">Your notes{% if unread %} ({{ unread }} new){% endif %}</a> · <a class="button" href="{{ url_for('directory.edit') }}">{{ 'Edit your listing' if me.in_directory else 'Add yourself' }}</a></span></div>
+<p>Neighbors who are glad to help with small things. Listing yourself is optional, and only verified residents can see this page. Asking for help is a gift too: it's how people get to know each other.</p>
+<nav class="chips"><a href="{{ url_for('directory.index') }}" class="{{ 'on' if not need }}">Everyone</a>{% for k, v in HELP.items() %}<a href="{{ url_for('directory.index', help=k) }}" class="{{ 'on' if need == k }}">{{ v }}</a>{% endfor %}</nav>
+{% for p in people %}<article class="item">
+  <h3>{{ p.full_name }}{% if p.neighborhood %} <span class="muted">· {{ p.neighborhood }}</span>{% endif %}</h3>
+  {% if p.bio %}<p>{{ p.bio }}</p>{% endif %}
+  {% set h = help_labels(p.helps_with) %}{% if h %}<p class="muted">Glad to help with: {{ h|join(', ') }}</p>{% endif %}
+  {% if p.languages %}<p class="muted">Speaks: {{ p.languages }}</p>{% endif %}
+  {% if p.id != me.id %}<p><a href="{{ url_for('directory.contact', user_id=p.id) }}">Send a note</a></p>{% endif %}
+</article>{% else %}<p class="muted">Nobody listed{% if need %} for that yet{% else %} yet{% endif %}. Be the first.</p>{% endfor %}
+{% endblock %}

@@ -46,7 +46,7 @@ def create_app(test_config=None):
     with app.app_context():
         db.init_db()
 
-    from . import auth, forum, news, projects, permits, digest, moderation, pilot, community, ask, cli
+    from . import auth, forum, news, projects, permits, digest, moderation, pilot, community, ask, directory, cli
 
     app.register_blueprint(auth.bp)
     app.register_blueprint(forum.bp)
@@ -58,6 +58,7 @@ def create_app(test_config=None):
     app.register_blueprint(pilot.bp)
     app.register_blueprint(community.bp)
     app.register_blueprint(ask.bp)
+    app.register_blueprint(directory.bp)
     cli.register(app)
 
     app.before_request(auth.load_user)
@@ -65,12 +66,18 @@ def create_app(test_config=None):
 
     @app.context_processor
     def inject_globals():
+        unread = 0
+        if g.get("user") is not None and g.user["status"] == "verified":
+            unread = db.query("SELECT COUNT(*) n FROM messages WHERE recipient_id = ?"
+                              " AND status = 'approved' AND read_at IS NULL",
+                              (g.user["id"],), one=True)["n"]
         return {
             "csrf_token": _csrf_token,
             "site_name": app.config["SITE_NAME"],
             "city_name": app.config["CITY_NAME"],
             "me": g.get("user"),
             "today": date.today(),
+            "unread": unread,
         }
 
     app.add_template_filter(_nice_date, "nice_date")

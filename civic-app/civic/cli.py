@@ -140,6 +140,14 @@ def seed(app):
         "8th has the school bus route.", 13)
     ask("ana@example.org", "housing", "How are income-restricted units checked each year?",
         "For projects like Hawthorne Commons, who makes sure the rents stay affordable?", 3)
+    for who, bio, helps, langs in [
+        ("ruth@example.org", "Retired nurse, 30 years on 10th Street. Usually out with the dog around 7.",
+         "rides,visits,forms", "English, Norwegian"),
+        ("ana@example.org", "Grad student at NDSU. I have a snowblower and too much free time in January.",
+         "snow,tech,tutoring", "English, Spanish"),
+    ]:
+        execute("UPDATE users SET bio = ?, helps_with = ?, languages = ?, in_directory = 1"
+                " WHERE id = ?", (bio, helps, langs, ids[who]))
     from .db import set_setting
     set_setting("pilot_area", "Horace Mann")
     for code in ("FOUND3R1", "FOUND3R2", "FOUND3R3"):

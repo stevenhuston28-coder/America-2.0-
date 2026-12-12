@@ -30,6 +30,14 @@
   </form></div>
 {% else %}<p class="muted">Nothing waiting.</p>{% endfor %}
 
+<h2>Notes between neighbors ({{ notes|length }})</h2>
+{% for m in notes %}<div class="mod">
+  <p><strong>{{ m.sender }}</strong> to <strong>{{ m.recipient }}</strong> · {{ m.created_at|nice_date }}</p>{{ m.body|paragraphs }}
+  <form method="post" action="{{ url_for('moderation.decide_note', note_id=m.id) }}" class="inline-form">{% include "_csrf.html" %}
+  <button name="decision" value="approved" class="button small">Deliver</button>
+  <button name="decision" value="rejected" class="button small secondary">Don't deliver</button></form></div>
+{% else %}<p class="muted">Nothing waiting.</p>{% endfor %}
+
 <h2>Questions for the city ({{ questions|length }})</h2>
 {% for q in questions %}<div class="mod">
   <p><strong>{{ q.title }}</strong> · {{ q.full_name }} · {{ q.created_at|nice_date }}</p>{{ q.body|paragraphs }}

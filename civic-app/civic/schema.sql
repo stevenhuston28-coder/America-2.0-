@@ -185,3 +185,14 @@ CREATE TABLE IF NOT EXISTS questions (
     answered_at     TEXT,
     created_at      TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Notes between neighbors from the directory. Moderated like posts.
+CREATE TABLE IF NOT EXISTS messages (
+    id              INTEGER PRIMARY KEY,
+    sender_id       INTEGER NOT NULL REFERENCES users(id),
+    recipient_id    INTEGER NOT NULL REFERENCES users(id),
+    body            TEXT NOT NULL,
+    status          TEXT NOT NULL DEFAULT 'pending',
+    read_at         TEXT,
+    created_at      TEXT NOT NULL DEFAULT (datetime('now'))
+);

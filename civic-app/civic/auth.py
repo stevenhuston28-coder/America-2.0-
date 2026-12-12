@@ -183,6 +183,9 @@ def erase_user(user_id, remove_content=False):
             (f"deleted-{user_id}@invalid", generate_password_hash(secrets.token_hex(16)), user_id))
     execute("DELETE FROM posts WHERE user_id = ? AND status != 'approved'", (user_id,))
     execute("DELETE FROM rsvps WHERE user_id = ?", (user_id,))
+    execute("UPDATE users SET bio = '', helps_with = '', languages = '', in_directory = 0"
+            " WHERE id = ?", (user_id,))
+    execute("DELETE FROM messages WHERE sender_id = ? OR recipient_id = ?", (user_id, user_id))
     execute("DELETE FROM group_members WHERE user_id = ?", (user_id,))
     if remove_content:
         execute("UPDATE posts SET title = CASE WHEN title = '' THEN '' ELSE '[removed]' END,"
