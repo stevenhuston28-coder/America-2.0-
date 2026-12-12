@@ -7,6 +7,13 @@ This folder is a working website for Fargo residents. It has four parts:
 3. **Housing projects.** City staff post a project. Residents get 21 days to comment with a short form (support, oppose or mixed, which topics, what matters to them, what would make it better). After the window closes, staff publish three things: *what we heard*, *what changed*, and *what didn't change and why*.
 4. **Permit clock.** A public page that loads the City of Fargo's permit spreadsheets and shows how each application is doing against a 60-day target.
 
+It also has:
+
+5. **Ask the city.** Residents ask questions; city staff answer in public under their own names. A clock shows how long every question has waited, against a 10-day goal.
+6. **Groups and gatherings.** Block clubs, congregations, teams and volunteer crews can list themselves, and anyone can propose an in-person get-together that neighbors can say they'll attend.
+7. **Honesty and grace built in.** News items are labelled (report, city announcement, public data, event, opinion) and need a source; corrections are public and permanent. Forum posts can say "how do you know?". Before a heated post is sent, the site offers a gentle pause to reread it (it never blocks). Housing comments can answer "what might a neighbor who disagrees be worried about?"
+8. **Launch tools** for starting in one neighborhood: invite codes, an allowed-streets list, named moderation rules with a public monthly report, official "city answer" posts and a printable QR-code sign-up flyer.
+
 Every verified member gets one **daily digest**: a single page (and, once you set up email, a single email) with everything new from the last day. When they reach the bottom, they're done.
 
 ---
@@ -73,8 +80,8 @@ To stop the site, press **Ctrl + C** in the Terminal. Next time, you only need s
 |---|---|
 | **Resident** (waiting) | Read news, housing projects and the permit clock. |
 | **Resident** (verified) | Also read and write in the forum, comment on housing projects, get the daily digest. |
-| **Moderator** | Also verify new residents, approve or decline posts and comments, add news. A moderator can't approve their own posts. |
-| **Staff** | City staff: post housing projects, write the "what we heard" response, upload permit data. |
+| **Moderator** | Also verify new residents, approve or hold posts and comments, send questions to the city, approve groups and gatherings, add news and publish corrections. A moderator can't approve their own posts. |
+| **Staff** | City staff: post housing projects, write the "what we heard" response, answer "Ask the city" questions, post official city answers, upload permit data. |
 | **Admin** | Everything, plus change anyone's role (under *Moderate → People and roles*). |
 
 To create the real first admin account (instead of the demo one), run:
@@ -156,6 +163,7 @@ The site reads these settings from the environment. All are optional when runnin
 | `SITE_NAME` | Name shown at the top | Fargo Commons |
 | `CITY_NAME` | City name used in the text | Fargo |
 | `PERMIT_TARGET_DAYS` | The permit clock target | 60 |
+| `QUESTION_TARGET_DAYS` | The goal for answering "Ask the city" questions | 10 |
 | `SECRET_KEY` | Keeps sign-ins secure. Set a long random value when online. | Made automatically |
 | `DATABASE_PATH` | Where the database file lives | `instance/civic.sqlite3` |
 | `SITE_URL` | The site's public address, used in digest links | http://localhost:5000 |
@@ -168,6 +176,7 @@ The site reads these settings from the environment. All are optional when runnin
 ## For developers
 
 - Python + [Flask](https://flask.palletsprojects.com/), one SQLite database file, plain HTML templates. No JavaScript build step.
-- Code is in `civic/`: `forum.py`, `news.py`, `projects.py`, `permits.py`, `digest.py`, `moderation.py`, `auth.py`. The database layout is `civic/schema.sql`.
+- Code is in `civic/`: `forum.py`, `news.py`, `projects.py`, `permits.py`, `digest.py`, `moderation.py`, `auth.py`, `ask.py` (Ask the city), `community.py` (groups and gatherings), `pilot.py` (launch tools), `grace.py` (posting nudges).
+- Updating the app never wipes the data: new database columns are added automatically on startup. The database layout is `civic/schema.sql`.
 - Run the tests: `pip install pytest` then `pytest -q tests`.
 - Every form is protected against cross-site forgery, passwords are hashed, and user text is never rendered as HTML.
