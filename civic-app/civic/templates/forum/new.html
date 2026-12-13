@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Write a post{% endblock %}
+{% block body %}
+<h1>Write a post</h1>
+<form method="post" class="form">
+  {% include "_csrf.html" %}
+  {% include "_grace.html" %}
+  <label>Title <input name="title" value="{{ form.title }}" required maxlength="140"></label>
+  <label>Message <textarea name="body" rows="8" required maxlength="5000">{{ form.body }}</textarea></label>
+  <label>How do you know? (optional) <input name="source_note" value="{{ form.source_note }}" maxlength="300" placeholder="e.g. I saw it myself, the city's website, a link"></label>
+  {% if me.role in ('staff','admin') %}<label class="check"><input type="checkbox" name="city_answer" value="1"> Post as an official city answer (shows your name and the date)</label>{% endif %}
+  <div class="hint">
+    <p><strong>Before you post.</strong> A moderator will read this before your neighbors do.</p>
+    <ul><li>Say what you saw or what you think, and how you know.</li>
+    <li>Criticize ideas and decisions, not people.</li>
+    <li>Don't share anyone's private information.</li></ul>
+  </div>
+  <button class="button">Send for review</button>
+</form>
+{% endblock %}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site_name }}{% endblock %} · {{ site_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="{{ url_for('home') }}">{{ site_name }}</a>
+    <nav>
+      {% if me and me.status == 'verified' %}<a href="{{ url_for('digest.today') }}">Today</a>
+      <a href="{{ url_for('forum.index') }}">Neighbors</a>
+      <a href="{{ url_for('directory.index') }}">Directory{% if unread %} ({{ unread }}){% endif %}</a>{% endif %}
+      <a href="{{ url_for('news.index') }}">News</a>
+      <a href="{{ url_for('community.events') }}">Gatherings</a>
+      <a href="{{ url_for('ask.index') }}">Ask the city</a>
+      <a href="{{ url_for('projects.index') }}">Housing projects</a>
+      <a href="{{ url_for('permits.index') }}">Permit clock</a>
+      <a href="{{ url_for('scorecard.scorecard') }}">Scorecard</a>
+      {% block extra_nav %}{% endblock %}
+    </nav>
+    <div class="who">
+      {% if me %}
+        {% if me.role in ('moderator','admin') %}<a href="{{ url_for('moderation.queue') }}">Moderate</a>{% endif %}
+        {% if me.role in ('staff','admin') %}<a href="{{ url_for('moderation.upload_permits') }}">Staff</a>{% endif %}
+        {% if me.role == 'admin' %}<a href="{{ url_for('pilot.settings') }}">Settings</a>{% endif %}
+        <a href="{{ url_for('auth.account') }}">{{ me.full_name }}</a>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="link">Sign out</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Sign in</a>
+        <a class="button small" href="{{ url_for('auth.register') }}">Join</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  {% with msgs = get_flashed_messages() %}{% if msgs %}
+    <div class="flashes">{% for m in msgs %}<p>{{ m }}</p>{% endfor %}</div>
+  {% endif %}{% endwith %}
+  {% block body %}{% endblock %}
+</main>
+<footer class="wrap foot">
+  <p>{{ site_name }} is a civic space for {{ city_name }} residents. Real names, human moderators, no likes, no algorithm.
+  <a href="{{ url_for('about') }}">How this works</a> · <a href="{{ url_for('pilot.transparency') }}">Moderation report</a> · <a href="{{ url_for('news.corrections') }}">Corrections</a> · <a href="{{ url_for('privacy') }}">Privacy</a>.</p>
+</footer>
+</body>
+</html>

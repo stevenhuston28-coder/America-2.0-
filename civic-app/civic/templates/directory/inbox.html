@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Your notes{% endblock %}
+{% block body %}
+<p><a href="{{ url_for('directory.index') }}">← Neighbor directory</a></p>
+<h1>Notes from neighbors</h1>
+{% for m in msgs %}<article class="item">
+  <p class="muted">From {{ m.full_name }}{% if m.neighborhood %}, {{ m.neighborhood }}{% endif %} · {{ m.created_at|nice_date }}{% if not m.read_at %} <span class="badge on_track">New</span>{% endif %}</p>
+  {{ m.body|paragraphs }}
+  <p><a href="mailto:{{ m.email }}">Reply by email</a></p>
+</article>{% else %}<p class="muted">No notes yet.</p>{% endfor %}
+{% endblock %}

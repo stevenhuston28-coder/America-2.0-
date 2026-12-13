@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Settings{% endblock %}
+{% block body %}
+<h1>Launch settings</h1>
+<form method="post" class="form">
+  {% include "_csrf.html" %}
+  <label>Pilot neighborhood name <input name="pilot_area" value="{{ pilot_area }}" placeholder="e.g. Horace Mann"></label>
+  <label>Allowed streets, one per line
+    <textarea name="allowed_streets" rows="10" placeholder="8th St N&#10;9th St N&#10;10th Ave N">{{ allowed }}</textarea></label>
+  <p class="hint">Only people whose address is on one of these streets can sign up. Leave it empty to let anyone in {{ city_name }} join. Spelling is forgiving: "8th Street North", "Eighth St N" and "8 St N" all match. A moderator still checks every address before the account opens.</p>
+  <label class="check"><input type="checkbox" name="require_invite" value="1" {% if require_invite %}checked{% endif %}> Require an invite code to join</label>
+  <button class="button">Save settings</button>
+</form>
+{% endblock %}

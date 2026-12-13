@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Corrections{% endblock %}
+{% block body %}
+<h1>Corrections</h1>
+<p>When we get something wrong, we say so here and on the item itself. Nothing is quietly edited.</p>
+{% for c in rows %}<article class="item"><p class="muted">{{ c.created_at|nice_date }}</p>
+<h3><a href="{{ url_for('news.show', item_id=c.news_id) }}">{{ c.title }}</a></h3><p>{{ c.body }}</p></article>
+{% else %}<p class="muted">No corrections yet.</p>{% endfor %}
+{% endblock %}

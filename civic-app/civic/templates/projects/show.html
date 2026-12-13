@@ -1,0 +1,59 @@
+{% extends "base.html" %}{% block title %}{{ p.name }}{% endblock %}
+{% block body %}
+<p><a href="{{ url_for('projects.index') }}">← All projects</a></p>
+<h1>{{ p.name }}</h1>
+<p class="muted">{{ p.address }} · {{ p.homes }} homes{% if p.permit_number %} · Permit {{ p.permit_number }}{% endif %}</p>
+<div class="timeline">
+  <span class="{{ 'done' if phase != 'upcoming' else '' }}">Comments open {{ p.comment_opens|nice_date }}</span>
+  <span class="{{ 'done' if phase in ('awaiting_report','reported') else ('now' if phase == 'open' else '') }}">Comments close {{ p.comment_closes|nice_date }}{% if phase == 'open' %} ({{ days_left }} days left){% endif %}</span>
+  <span class="{{ 'done' if phase == 'reported' else ('now' if phase == 'awaiting_report' else '') }}">City responds</span>
+</div>
+{{ p.description|paragraphs }}
+
+{% if phase == 'reported' %}
+<section class="report">
+  <h2>The city's response</h2>
+  <p class="muted">Posted {{ p.report_posted_at|nice_date }}</p>
+  <h3>What we heard</h3>{{ p.report_heard|paragraphs }}
+  <h3>What changed</h3>{{ p.report_changed|paragraphs }}
+  <h3>What didn't change, and why</h3>{{ p.report_not_changed|paragraphs }}
+</section>
+{% elif phase == 'awaiting_report' %}
+<p class="note">Comments are closed. City staff will post what they heard, what changed and what didn't.
+{% if me and me.role in ('staff','admin') %}<a href="{{ url_for('projects.report', project_id=p.id) }}">Write the response</a>{% endif %}</p>
+{% endif %}
+
+<h2>What residents said ({{ t.total }})</h2>
+{% if t.total %}
+<div class="tally">
+  {% for key, label in STANCES.items() %}<div><span class="big">{{ t.stances.get(key, 0) }}</span><br>{{ label }}</div>{% endfor %}
+</div>
+{% if t.topics %}<p>Topics raised: {% for k, n in t.topics %}{{ TOPICS[k] }} ({{ n }}){% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+{% endif %}
+{% for c in comments %}<article class="reply">
+  <p class="muted">{{ c.full_name }}{% if c.neighborhood %}, {{ c.neighborhood }}{% endif %} · {{ STANCES[c.stance] }}</p>
+  {{ c.concern|paragraphs }}
+  {% if c.suggestion %}<p><strong>Suggestion:</strong> {{ c.suggestion }}</p>{% endif %}
+  {% if c.other_side %}<p class="common-ground"><strong>Seeing the other side:</strong> {{ c.other_side }}</p>{% endif %}
+</article>{% else %}<p class="muted">No comments yet.</p>{% endfor %}
+
+{% if phase == 'open' %}
+  {% if mine %}<p class="note">You commented on this project{% if mine.status == 'pending' %}. It's waiting for a moderator{% endif %}. Thank you.</p>
+  {% elif me and me.status == 'verified' %}
+  <h2>Add your comment</h2>
+  <form method="post" action="{{ url_for('projects.comment', project_id=p.id) }}" class="form">
+    {% include "_csrf.html" %}
+    <fieldset><legend>Where do you stand?</legend>
+      {% for key, label in STANCES.items() %}<label class="check"><input type="radio" name="stance" value="{{ key }}" required> {{ label }}</label>{% endfor %}</fieldset>
+    <fieldset><legend>What is it about? (choose any)</legend>
+      {% for key, label in TOPICS.items() %}<label class="check"><input type="checkbox" name="topics" value="{{ key }}"> {{ label }}</label>{% endfor %}</fieldset>
+    <label>What matters most to you about this project? <textarea name="concern" rows="4" required maxlength="3000"></textarea></label>
+    <label>What would make it better? (optional) <textarea name="suggestion" rows="3" maxlength="3000"></textarea></label>
+    <label>What might a neighbor who disagrees with you be worried about? (optional) <textarea name="other_side" rows="2" maxlength="1000"></textarea></label>
+    <p class="hint">Your name and comment will be public. One comment per resident.</p>
+    <button class="button">Submit comment</button>
+  </form>
+  {% elif me %}<p class="note">Once a moderator verifies your address, you can comment here.</p>
+  {% else %}<p class="note"><a href="{{ url_for('auth.login', next=request.path) }}">Sign in</a> or <a href="{{ url_for('auth.register') }}">join</a> to comment.</p>{% endif %}
+{% endif %}
+{% endblock %}

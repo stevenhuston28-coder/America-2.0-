@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}List a group{% endblock %}
+{% block body %}
+<h1>List a local group</h1>
+<form method="post" class="form">
+  {% include "_csrf.html" %}
+  <label>Group name <input name="name" value="{{ form.name }}" required maxlength="120"></label>
+  <label>Kind of group <select name="kind">{% for k, v in KINDS.items() %}<option value="{{ k }}" {% if form.kind == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+  <label>What the group does, and who's welcome <textarea name="description" rows="5" required>{{ form.description }}</textarea></label>
+  <label>When and where it meets (optional) <input name="meets" value="{{ form.meets }}" placeholder="e.g. First Tuesday, 7 pm, Horace Mann school library"></label>
+  <label>How to get in touch (optional) <input name="contact" value="{{ form.contact }}" placeholder="A public email, phone or website"></label>
+  <p class="hint">Groups of every kind are welcome, as long as they're open to neighbors. A moderator will check it before it's listed.</p>
+  <button class="button">Send for review</button>
+</form>
+{% endblock %}

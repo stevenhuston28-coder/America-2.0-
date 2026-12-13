@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Housing projects{% endblock %}
+{% block body %}
+<div class="row-between"><h1>Housing projects</h1>{% if me and me.role in ('staff','admin') %}<a class="button" href="{{ url_for('projects.new') }}">Post a project</a>{% endif %}</div>
+<p>Each project is open for comments for 21 days. Afterward, city staff publish what they heard, what changed and what didn't, and why.</p>
+{% macro plist(items, empty) %}
+  {% for p in items %}<article class="item">
+    <h3><a href="{{ url_for('projects.show', project_id=p.id) }}">{{ p.name }}</a></h3>
+    <p class="muted">{{ p.address }} · {{ p.homes }} homes · comments {{ p.comment_opens|nice_date }} to {{ p.comment_closes|nice_date }}</p>
+  </article>{% else %}<p class="muted">{{ empty }}</p>{% endfor %}
+{% endmacro %}
+<h2>Open for comment</h2>{{ plist(groups.open, "None right now.") }}
+<h2>Coming soon</h2>{{ plist(groups.upcoming, "None scheduled.") }}
+<h2>Waiting for the city's response</h2>{{ plist(groups.awaiting_report, "None.") }}
+<h2>The city responded</h2>{{ plist(groups.reported, "None yet.") }}
+{% endblock %}

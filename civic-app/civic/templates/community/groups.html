@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Local groups{% endblock %}
+{% block body %}
+<div class="row-between"><h1>Local groups</h1>{% if me and me.status == 'verified' %}<a class="button" href="{{ url_for('community.new_group') }}">List a group</a>{% endif %}</div>
+<p>Block clubs, congregations, teams, parent groups and volunteer crews in {{ pilot_area() or city_name }}. Joining one is the best way to meet neighbors you wouldn't otherwise. <a href="{{ url_for('community.events') }}">See upcoming gatherings</a>.</p>
+{% for gr in groups %}<article class="item">
+  <p><span class="label">{{ KINDS.get(gr.kind, 'Group') }}</span></p>
+  <h3><a href="{{ url_for('community.group', group_id=gr.id) }}">{{ gr.name }}</a></h3>
+  <p>{{ gr.description|truncate(200) }}</p>
+  <p class="muted">{% if gr.meets %}Meets: {{ gr.meets }} · {% endif %}{{ gr.members }} member{{ '' if gr.members == 1 else 's' }} here</p>
+</article>{% else %}<p class="muted">No groups listed yet. Know one? List it so neighbors can find it.</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% block title %}Your account
+<h2>Change your password</h2>
+<form method="post" action="{{ url_for('auth.change_password') }}" class="form">
+  {% include "_csrf.html" %}
+  <label>Current password <input name="current" type="password" required autocomplete="current-password"></label>
+  <label>New password (10+ characters) <input name="new" type="password" required minlength="10" autocomplete="new-password"></label>
+  <button class="button secondary">Change password</button>
+</form>
+<p class="muted">Forgot your password? Ask a moderator; an admin can give you a temporary one.</p>
+
+<h2>Delete your account</h2>
+<p>This removes your name, email and address. Posts that were already public will show "Former member" unless you also choose to remove them. <a href="{{ url_for('privacy') }}">What we keep and why</a>.</p>
+<form method="post" action="{{ url_for('auth.delete_account') }}" class="form">
+  {% include "_csrf.html" %}
+  <label class="check"><input type="checkbox" name="remove_content" value="1"> Also remove everything I posted</label>
+  <label>Type your password to confirm <input name="password" type="password" required autocomplete="current-password"></label>
+  <button class="button secondary">Delete my account</button>
+</form>
+{% endblock %}
+{% block body %}
+<h1>{{ me.full_name }}</h1>
+<p>Status:
+{% if me.status == 'verified' %}<span class="badge on_track">Verified resident</span>
+{% elif me.status == 'pending' %}<span class="badge at_risk">Waiting for a moderator</span> A moderator will confirm your address at {{ me.street_address }}. You can read news, projects and the permit clock in the meantime.
+{% else %}<span class="badge over">Not verified</span> {{ me.verification_note }}{% endif %}</p>
+<p class="muted">Role: {{ me.role }}</p>
+<form method="post" class="form">
+  {% include "_csrf.html" %}
+  <label>Neighborhood <input name="neighborhood" value="{{ me.neighborhood }}"></label>
+  <label class="check"><input type="checkbox" name="wants_digest_email" value="1" {% if me.wants_digest_email %}checked{% endif %}> Email me the daily digest (one email a day, at most)</label>
+  <button class="button">Save</button>
+</form>
+{% endblock %}

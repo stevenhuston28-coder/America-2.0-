@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Send a note{% endblock %}
+{% block body %}
+<h1>Send a note to {{ person.full_name }}</h1>
+<form method="post" class="form">
+  {% include "_csrf.html" %}
+  <label>Your note <textarea name="body" rows="5" required maxlength="2000" placeholder="Hi! I'm on 10th Ave. I saw you lend tools. Could I borrow a ladder Saturday?"></textarea></label>
+  <p class="hint">A moderator checks notes before they're delivered. {{ person.full_name.split()[0] }} will see your name and email so they can reply.</p>
+  <button class="button">Send</button>
+</form>
+{% endblock %}

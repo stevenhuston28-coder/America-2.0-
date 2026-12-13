@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Post a project{% endblock %}
+{% block body %}
+<h1>Post a housing project</h1>
+<form method="post" class="form">
+  {% include "_csrf.html" %}
+  <label>Project name <input name="name" value="{{ form.name }}" required></label>
+  <label>Address <input name="address" value="{{ form.address }}" required></label>
+  <label>Permit number (optional) <input name="permit_number" value="{{ form.permit_number }}"></label>
+  <label>Number of homes <input name="homes" type="number" min="0" value="{{ form.homes or 0 }}"></label>
+  <label>Plain-language description <textarea name="description" rows="6" required>{{ form.description }}</textarea></label>
+  <label>Comments open on <input name="comment_opens" type="date" value="{{ form.comment_opens or default_open }}" required></label>
+  <p class="hint">The window closes automatically 21 days later.</p>
+  <button class="button">Post project</button>
+</form>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Local news{% endblock %}
+{% block body %}
+<div class="row-between"><h1>Local news</h1>{% if me and me.role in ('moderator','admin') %}<a class="button" href="{{ url_for('news.new') }}">Add a news item</a>{% endif %}</div>
+<p class="muted">Short summaries of {{ city_name }} news. Every item says what kind it is and where it came from. We fix mistakes in public: <a href="{{ url_for('news.corrections') }}">see all corrections</a>.</p>
+<nav class="chips"><a href="{{ url_for('news.index') }}" class="{{ 'on' if not label }}">All</a>{% for k, v in LABELS.items() %}<a href="{{ url_for('news.index', label=k) }}" class="{{ 'on' if label == k }}">{{ v[0] }}</a>{% endfor %}</nav>
+{% for n in items %}
+<article class="item"><p><span class="label l-{{ n.label }}">{{ news_label(n.label) }}</span>{% if n.n_corrections %} <span class="badge at_risk">Corrected</span>{% endif %}</p>
+<h3><a href="{{ url_for('news.show', item_id=n.id) }}">{{ n.title }}</a></h3>
+<p>{{ n.summary|truncate(240) }}</p>
+<p class="muted">{{ n.published_at|nice_date }} · Source: {% if n.source_url %}<a href="{{ n.source_url }}" rel="noopener nofollow">{{ n.source_name or n.source_url }}</a>{% else %}{{ n.source_name or 'Staff' }}{% endif %}</p></article>
+{% else %}<p>No news here yet.</p>{% endfor %}
+{% endblock %}

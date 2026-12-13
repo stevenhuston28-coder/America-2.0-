@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+civic-app/instance/
+*.sqlite3
+.pytest_cache/
+.env

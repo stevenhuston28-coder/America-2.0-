@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% block title %}Permit clock{% endblock %}
+{% block body %}
+<h1>Permit clock</h1>
+<p>How long {{ city_name }} permit applications take, measured against a <strong>{{ target }}-day target</strong>. Data comes straight from the city's permit portal exports. <a href="{{ url_for('permits.about') }}">How this is calculated</a>.</p>
+{% if s.last_import %}<p class="muted">Data last loaded {{ s.last_import|nice_date }}.</p>{% endif %}
+
+<div class="grid3">
+  <section class="card"><h2>Plan reviews in progress</h2>
+    <p class="big">{{ s.reviews.over }}<span class="muted"> / {{ s.reviews.active }}</span></p>
+    <p>past the {{ target }}-day target. {{ s.reviews.at_risk }} more are close. Median wait {{ s.reviews.median_days|int if s.reviews.median_days is not none else '—' }} days.</p></section>
+  <section class="card"><h2>Issued permits</h2>
+    <p class="big">{{ s.issued.within_target_pct if s.issued.within_target_pct is not none else '—' }}%</p>
+    <p>issued within {{ target }} days{% if s.issued.all_estimates %} (estimated: the export has no application date){% endif %}. Median {{ s.issued.median_days|int if s.issued.median_days is not none else '—' }} days across {{ s.issued.count }} permits.</p></section>
+  <section class="card"><h2>New homes permitted</h2>
+    <p class="big">{{ s.issued.homes }}</p><p>homes across {{ s.issued.home_permits }} permits in this export.</p></section>
+</div>
+{% if s.reviews.stale %}<p class="note">{{ s.reviews.stale }} reviews have shown as open for more than two years. Most are probably records nobody closed, so they are counted separately and not in the numbers above.</p>{% endif %}
+
+<nav class="tabs">
+  <a href="{{ url_for('permits.index', view='reviews') }}" class="{{ 'on' if view != 'issued' }}">Still in review</a>
+  <a href="{{ url_for('permits.index', view='issued') }}" class="{{ 'on' if view == 'issued' }}">Issued</a>
+</nav>
+<form method="get" class="filters">
+  <input type="hidden" name="view" value="{{ view }}">
+  <label>Search <input name="q" value="{{ q }}" placeholder="Address or permit number"></label>
+  <label>Status <select name="status"><option value="">Any</option>
+    {% for k, v in labels.items() if k != 'unknown' %}<option value="{{ k }}" {% if k == status_filter %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+  {% if view == 'issued' %}<label class="check"><input type="checkbox" name="homes" value="1" {% if homes_only %}checked{% endif %}> Housing only</label>{% endif %}
+  <button>Filter</button>
+</form>
+<p class="muted">{{ total }} permits{% if total > rows|length %}, showing the first {{ rows|length }}{% endif %}.</p>
+<div class="scroll"><table class="data">
+<thead><tr><th>Permit</th><th>Address</th><th>Type</th>{% if view == 'issued' %}<th>Homes</th><th>Issued</th>{% else %}<th>Filed</th><th>Where it stands</th>{% endif %}<th>Days</th><th>Clock</th></tr></thead>
+<tbody>
+{% for r in rows %}<tr>
+  <td>{{ r.p.permit_number }}</td><td>{{ r.p.address }}</td><td>{{ r.p.permit_type }}</td>
+  {% if view == 'issued' %}<td>{{ r.p.homes or '' }}</td><td>{{ r.p.issued_on }}</td>
+  {% else %}<td>{{ r.p.applied_on }}</td><td class="small">{{ r.p.review_status }}</td>{% endif %}
+  <td class="num">{{ r.days if r.days is not none else '—' }}{% if r.p.applied_is_estimate %}<span title="Estimated from the permit number">*</span>{% endif %}</td>
+  <td>{% set status = r.status %}{% include "_clockbadge.html" %}</td>
+</tr>{% else %}<tr><td colspan="7">No permits loaded yet. Staff can upload the city's CSV exports.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if view == 'issued' %}<p class="muted">* Estimated. The issued-permits export doesn't include the application date, so we use the middle of the month in the permit number.</p>{% endif %}
+{% endblock %}
