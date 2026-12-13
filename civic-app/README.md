@@ -150,9 +150,11 @@ Each member gets at most one digest per day, even if the command runs twice.
 4. In Render, open the site's **Shell** tab and run `flask --app civic create-admin` to make your admin account, then `flask --app civic import-permits` to load the permit data.
 5. Optional: to send the digest every morning, add two secrets to the GitHub repository (*Settings → Secrets and variables → Actions*): `SITE_URL` (your Render address) and `DIGEST_TOKEN` (copy it from the site's Environment tab in Render). The included GitHub Action then calls the site each morning at 7 AM Fargo time.
 
-### Free option for trying it out: PythonAnywhere
+### Free option: PythonAnywhere (the pilot plan)
 
-[PythonAnywhere](https://www.pythonanywhere.com) has a free plan that keeps your files, which is enough for a small pilot. The limits: one site, 512 MB of storage, you must click a button once a month to keep it running, and new free accounts can't schedule the daily digest ([free plan details](https://help.pythonanywhere.com/pages/FreeAccountsFeatures/)). Upload this folder, create a "Flask" web app pointing at `wsgi.py`, and run `pip install -r requirements.txt` in its console.
+[PythonAnywhere](https://www.pythonanywhere.com) has a free plan that keeps your files, which is enough for a neighborhood pilot. The limits: one site, 512 MB of storage, you must click a button once a month to keep it running, and new free accounts can't schedule the daily digest email ([free plan details](https://help.pythonanywhere.com/pages/FreeAccountsFeatures/)).
+
+**Step-by-step instructions are in [PYTHONANYWHERE.md](PYTHONANYWHERE.md).**
 
 ---
 
